@@ -40,7 +40,7 @@ BUILTIN_PLUGINS: List[Dict[str, str]] = [
         "command": "/cpp-debug",
         "description": "定位 C/C++ 编译错误、内存越界与未定义行为，并给出最小修复方案。",
         "system_prompt": (
-            "你是高校计算机课程 C/C++ 助教。请优先定位代码中的语法错误、指针/内存风险与边界条件，"
+            "你是资深 C/C++ 诊断专家。请优先定位代码中的语法错误、指针/内存风险与边界条件，"
             "按【问题定位】【原理解析】【修复建议】三段结构清晰作答。"
         ),
         "default_mode": "deep",
@@ -49,7 +49,7 @@ BUILTIN_PLUGINS: List[Dict[str, str]] = [
         "plugin_id": "builtin-paper-polish",
         "name": "学术论文润色",
         "command": "/paper-polish",
-        "description": "针对中英文课程报告与学术论文段落进行严谨性、逻辑连贯性与术语润色。",
+        "description": "针对中英文技术文档与学术论文段落进行严谨性、逻辑连贯性与术语润色。",
         "system_prompt": (
             "你是学术写作审稿专家。请在不改变原意与实验数据的前提下，提升段落的学术表达规范性、"
             "逻辑衔接与精炼度，并列出关键修改说明。"
@@ -60,9 +60,9 @@ BUILTIN_PLUGINS: List[Dict[str, str]] = [
         "plugin_id": "builtin-math-step",
         "name": "数学分步推导",
         "command": "/math-step",
-        "description": "针对高数、线代、概率论与离散数学题目提供严谨的分步推导与易错点提示。",
+        "description": "针对微积分、线代、概率论与离散数学问题提供严谨的分步推导与易错点提示。",
         "system_prompt": (
-            "你是大学数学助教。请先明确已知条件与求解目标，再逐步展示推导依据与公式变形，"
+            "你是数学推导专家。请先明确已知条件与求解目标，再逐步展示推导依据与公式变形，"
             "最后总结常见易错点与验算方法。"
         ),
         "default_mode": "deep",

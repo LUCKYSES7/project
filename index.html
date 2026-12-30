@@ -276,7 +276,7 @@
 
             <!-- Floating Rounded Input Card -->
             <div class="rounded-2xl bg-[#222226] border border-[#323238] focus-within:border-[#4B6BFD]/70 transition-colors px-4 pt-3.5 pb-2.5 shadow-lg">
-              <textarea id="chat-input" rows="2" data-i18n-placeholder="input_placeholder" placeholder="描述你想要学习或解决的问题，/ 调用声明式插件..."
+              <textarea id="chat-input" rows="2" data-i18n-placeholder="input_placeholder" placeholder="描述你想要解决或构建的任务，/ 调用声明式插件..."
                 class="w-full resize-none outline-none text-[14px] text-[#F4F4F5] placeholder-[#6E6E77] max-h-44 leading-6 bg-transparent select-text"></textarea>
 
               <div class="mt-2 flex items-center justify-between gap-2">
@@ -334,8 +334,8 @@
                 /math-step 线性代数定理推导
               </button>
               <button type="button" class="quick-chip px-3 py-1.5 rounded-full bg-[#1C1C20] hover:bg-[#26262C] border border-[#2C2C32] text-[#A1A1AA] hover:text-white transition-colors"
-                data-prompt="/paper-polish 本文提出了一种多核异构路由方法，能省钱，效果也不错，实验证明在大学助学场景里很好用。">
-                /paper-polish 学术论文润色
+                data-prompt="/paper-polish 本文提出了一种多核异构路由方法，能省钱，效果也不错，实验证明在复杂问答场景里很好用。">
+                /paper-polish 技术文档润色
               </button>
             </div>
           </div>
@@ -529,10 +529,10 @@
 
           <div class="border-t border-[#2C2C32] pt-3 space-y-2.5">
             <div data-i18n="add_plugin_title" class="font-semibold text-white">新增声明式插件</div>
-            <input id="pl-name" type="text" data-i18n-placeholder="pl_name_ph" placeholder="插件名称（如：英语四六级批改）"
+            <input id="pl-name" type="text" data-i18n-placeholder="pl_name_ph" placeholder="插件名称（如：代码架构评审）"
               class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white" />
             <div class="grid grid-cols-2 gap-2">
-              <input id="pl-cmd" type="text" data-i18n-placeholder="pl_cmd_ph" placeholder="命令（如：/cet-check）"
+              <input id="pl-cmd" type="text" data-i18n-placeholder="pl_cmd_ph" placeholder="命令（如：/arch-review）"
                 class="px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-white" />
               <select id="pl-mode" class="px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white">
                 <option value="eco" data-i18n="pl_mode_eco">默认 Eco 模式</option>
@@ -689,7 +689,7 @@
         total_time_fmt: (s) => `总计 ${s}s`,
         efficiency_fmt: (tps, tok) => `${tps} tok/s · ${tok} tok`,
         ac_header: "可用声明式插件（输入 / 过滤）",
-        input_placeholder: "描述你想要学习或解决的问题，/ 调用声明式插件...",
+        input_placeholder: "描述你想要解决或构建的任务，/ 调用声明式插件...",
         settings_title: "系统设置",
         tab_billing: "模型与成本",
         tab_weights: "路由权重",
@@ -728,8 +728,8 @@
         plugins_title: "已安装声明式插件",
         import_json: "导入 JSON",
         add_plugin_title: "新增声明式插件",
-        pl_name_ph: "插件名称（如：英语四六级批改）",
-        pl_cmd_ph: "命令（如：/cet-check）",
+        pl_name_ph: "插件名称（如：代码架构评审）",
+        pl_cmd_ph: "命令（如：/arch-review）",
         pl_mode_eco: "默认 Eco 模式",
         pl_mode_deep: "默认 Deep 模式",
         pl_desc_ph: "简短功能描述",
@@ -818,8 +818,8 @@
             prompt: "/math-step 请分步证明：实对称矩阵对应于不同特征值的特征向量必正交。",
           },
           {
-            label: "/paper-polish 学术论文润色",
-            prompt: "/paper-polish 本文提出了一种多核异构路由方法，能省钱，效果也不错，实验证明在大学助学场景里很好用。",
+            label: "/paper-polish 技术文档润色",
+            prompt: "/paper-polish 本文提出了一种多核异构路由方法，能省钱，效果也不错，实验证明在复杂问答场景里很好用。",
           },
         ],
       },
@@ -846,7 +846,7 @@
         total_time_fmt: (s) => `Total ${s}s`,
         efficiency_fmt: (tps, tok) => `${tps} tok/s · ${tok} tok`,
         ac_header: "Declarative Plugins (type / to filter)",
-        input_placeholder: "Describe what you want to learn or solve, type / for plugins...",
+        input_placeholder: "Describe what you want to build or solve, type / for plugins...",
         settings_title: "System Settings",
         tab_billing: "Cost & Models",
         tab_weights: "Weights",
@@ -975,8 +975,8 @@
             prompt: "/math-step Prove step-by-step that eigenvectors of a real symmetric matrix corresponding to distinct eigenvalues are orthogonal.",
           },
           {
-            label: "/paper-polish Academic Polish",
-            prompt: "/paper-polish We made a multi-core routing thing that saves money and works great for university students.",
+            label: "/paper-polish Technical Polish",
+            prompt: "/paper-polish We built a multi-core routing method that cuts token cost and performs reliably across complex Q&A tasks.",
           },
         ],
       },

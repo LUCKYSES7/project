@@ -158,8 +158,8 @@ def load_or_build_dataset(limit: int = 300) -> List[Dict[str, Any]]:
     templates = [
         ("快排和归并排序的稳定性与最坏时间复杂度区别是什么？", "logic_code", False),
         ("TCP 三次握手为什么不能改成两次握手？", "fact_analysis", False),
-        ("帮我润色这段课程报告摘要，保持学术严谨。", "creative_copy", False),
-        ("你好，今天学习有点累，给我打个气吧。", "general", False),
+        ("帮我润色这段技术方案摘要，保持专业严谨。", "creative_copy", False),
+        ("你好，今天状态不错，打个招呼吧。", "general", False),
         ("推导 0-1 背包一维滚动数组逆序遍历的数学证明与空间优化原理。", "logic_code", True),
         ("设计高并发无锁队列的架构方案并推导 ABA 问题的 CAS 解决思路。", "logic_code", True),
         ("解释操作系统虚拟内存页表多级映射与 TLB 命中率计算公式。", "fact_analysis", False),
@@ -210,7 +210,7 @@ async def _run_single_model_group(
         chunks: List[str] = []
         async for ch in llm.stream_complete(
             model=model,
-            system_prompt="你是高校全科助学助手，请严谨回答问题。",
+            system_prompt="你是专业智能体助手，请严谨回答问题。",
             user_prompt=prompt,
             on_usage=_on_usage,
         ):
@@ -304,7 +304,7 @@ async def run_20_turn_trap_memory_test(
                 }
             )
         async for _ in orch.handle_message_stream(
-            user_message="记住我毕设的核心缓存类叫 FastRingBuffer，容量固定为 1024。",
+            user_message="记住我项目的核心缓存类叫 FastRingBuffer，容量固定为 1024。",
             mode="eco",
             memory_policy="force",
         ):
@@ -363,7 +363,7 @@ async def run_20_turn_trap_memory_test(
         if isinstance(llm, BenchmarkMockLLMClient):
             llm.enqueue_preprocess(
                 {
-                    "refined_prompt": "检索第 1 轮中毕设核心缓存类名称及预设容量。",
+                    "refined_prompt": "检索第 1 轮中项目核心缓存类名称及预设容量。",
                     "was_refined": True,
                     "refinement_type": "turn_recall",
                     "scenario": "fact_analysis",
@@ -376,7 +376,7 @@ async def run_20_turn_trap_memory_test(
         recalled_event = False
         final_chunks: List[str] = []
         async for evt in orch.handle_message_stream(
-            user_message="对了，我第 1 轮说的那个毕设缓存类叫啥来着？容量是多少？",
+            user_message="对了，我第 1 轮说的那个核心缓存类叫啥来着？容量是多少？",
             mode="eco",
             memory_policy="auto",
         ):

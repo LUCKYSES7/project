@@ -53,8 +53,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Tri-Core AI",
-    description="面向自主学习的低成本多核异构智能体协同与分层记忆助学系统",
+    title="Tri-Code (Tri-Core AI)",
+    description="低成本多核异构智能体动态路由编排与分层记忆系统",
     version="1.0.0",
     lifespan=lifespan,
 )

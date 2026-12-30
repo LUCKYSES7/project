@@ -668,7 +668,7 @@ class TriCoreOrchestrator:
                 "detail": "Eco 快车道：由副核 A 直接响应（主核零消耗）",
             }
             sys_prompt = (
-                "你是 Tri-Core AI 高效助学副核 A。请直接、准确、简洁地回答用户问题。"
+                "你是 Tri-Core AI 高效协同副核 A。请直接、准确、简洁地回答用户问题。"
             )
             if plugin_prompt:
                 sys_prompt += f"\n\n{plugin_prompt}"
@@ -776,7 +776,7 @@ class TriCoreOrchestrator:
             }
             expand_sys = (
                 "你是 Tri-Core AI 副核 A。请严格遵循主核给出的核心骨架，将其扩写为结构清晰、"
-                "细节完整、便于学习的正式回答，不得偏离骨架核心结论。"
+                "细节完整、易于理解的正式回答，不得偏离骨架核心结论。"
             )
             if plugin_prompt:
                 expand_sys += f"\n\n{plugin_prompt}"
