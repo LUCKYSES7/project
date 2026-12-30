@@ -16,8 +16,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from llm_client import MODEL_PRICING_PER_1M, PROVIDER_DEFAULTS, MultiProviderLLMClient
-from orchestrator import MemoryPolicy, RunMode, TriCoreOrchestrator, _validate_hot_memory
+from llm_client import CORE_API_KEY_ENVS, MODEL_PRICING_PER_1M, PROVIDER_DEFAULTS, MultiProviderLLMClient
+from orchestrator import (
+    MEMORY_REQUIRED_KEYS,
+    EcoProfile,
+    MemoryPolicy,
+    RunMode,
+    TriCoreOrchestrator,
+    _validate_hot_memory,
+)
 from storage import SQLiteStorage
 from weight_engine import CORES, SCENARIOS, WeightEngine
 
@@ -81,8 +88,15 @@ class ChatStreamRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=20000)
     mode: RunMode = "eco"
     memory_policy: MemoryPolicy = "auto"
+    eco_profile: Optional[EcoProfile] = None
     plugin_command: Optional[str] = None
     user_feedback: Optional[str] = None
+
+
+class RefineRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    message: str = Field(..., min_length=1, max_length=20000)
 
 
 class WeightPatchRequest(BaseModel):
@@ -103,9 +117,30 @@ class MemoryPutRequest(BaseModel):
 class ModelConfigPutRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    main: str = Field(..., min_length=3, max_length=120)
-    sub_a: str = Field(..., min_length=3, max_length=120)
-    sub_b: str = Field(..., min_length=3, max_length=120)
+    main: Optional[str] = Field(default=None, min_length=3, max_length=120)
+    sub_a: Optional[str] = Field(default=None, min_length=3, max_length=120)
+    sub_b: Optional[str] = Field(default=None, min_length=3, max_length=120)
+    eco_profile: Optional[EcoProfile] = None
+
+
+class BudgetPutRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    budget_limit_cny: Optional[float] = Field(default=None, ge=0.0, le=100000.0)
+
+
+class MemoryLocksPatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    locked_memory_keys: list[str] = Field(default_factory=list)
+
+    @field_validator("locked_memory_keys")
+    @classmethod
+    def validate_keys(cls, value: list[str]) -> list[str]:
+        invalid = [k for k in value if k not in MEMORY_REQUIRED_KEYS]
+        if invalid:
+            raise ValueError(f"不支持的热记忆栏位: {invalid}")
+        return list(dict.fromkeys(value))
 
 
 class PluginCreateRequest(BaseModel):
@@ -158,14 +193,16 @@ PROVIDER_RECOMMENDED_MAPS: Dict[str, Dict[str, str]] = {
 }
 
 
-class ProviderKeyUpdate(BaseModel):
+class CoreKeysUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    provider: Literal["deepseek", "openai", "qwen", "kimi", "gemini"]
-    api_key: str = Field(..., min_length=1, max_length=512)
-    base_url: Optional[str] = Field(default=None, max_length=512)
     session_id: Optional[str] = None
-    auto_map_models: bool = True
+    main_api_key: Optional[str] = Field(default=None, max_length=512)
+    sub_a_api_key: Optional[str] = Field(default=None, max_length=512)
+    sub_b_api_key: Optional[str] = Field(default=None, max_length=512)
+    main_model: Optional[str] = Field(default=None, max_length=120)
+    sub_a_model: Optional[str] = Field(default=None, max_length=120)
+    sub_b_model: Optional[str] = Field(default=None, max_length=120)
 
 
 def _mask_secret(secret: str) -> str:
@@ -219,63 +256,106 @@ async def get_session_turns(session_id: str) -> Dict[str, Any]:
     return {"session_id": session_id, "turns": turns}
 
 
-@app.get("/api/keys")
-async def get_api_keys_status() -> Dict[str, Any]:
-    providers_out: Dict[str, Dict[str, Any]] = {}
-    any_configured = False
-    for prov in ("deepseek", "openai", "qwen", "kimi", "gemini"):
-        cfg = PROVIDER_DEFAULTS[prov]
-        raw_key = ""
+def _resolve_core_key_raw(core: str, model: str) -> str:
+    direct = os.getenv(CORE_API_KEY_ENVS[core], "").strip()
+    if direct:
+        return direct
+    provider, _ = MultiProviderLLMClient.parse_model(model)
+    cfg = PROVIDER_DEFAULTS.get(provider)
+    if cfg:
         for env_name in cfg["api_key_envs"]:
             val = os.getenv(env_name, "").strip()
             if val:
-                raw_key = val
-                break
+                return val
+    return ""
+
+
+@app.get("/api/keys")
+async def get_api_keys_status(session_id: Optional[str] = Query(default=None)) -> Dict[str, Any]:
+    if session_id:
+        sess = await store.ensure_session(session_id)
+        model_map = sess["model_map"]
+    else:
+        model_map = {
+            "main": os.getenv("DEFAULT_MAIN_MODEL", "deepseek:deepseek-reasoner"),
+            "sub_a": os.getenv("DEFAULT_SUB_A_MODEL", "deepseek:deepseek-chat"),
+            "sub_b": os.getenv("DEFAULT_SUB_B_MODEL", "qwen:qwen-turbo"),
+        }
+
+    cores_out: Dict[str, Dict[str, Any]] = {}
+    configured_count = 0
+    for core in ("main", "sub_a", "sub_b"):
+        model = model_map.get(core, "")
+        raw_key = _resolve_core_key_raw(core, model)
         configured = bool(raw_key)
         if configured:
-            any_configured = True
-        base_url = os.getenv(cfg["base_url_env"], cfg["default_base_url"]) or cfg["default_base_url"]
-        providers_out[prov] = {
+            configured_count += 1
+        cores_out[core] = {
             "configured": configured,
             "masked_key": _mask_secret(raw_key),
-            "base_url": base_url,
-            "default_base_url": cfg["default_base_url"],
-            "recommended_models": PROVIDER_RECOMMENDED_MAPS[prov],
+            "model": model,
         }
+
     return {
-        "any_configured": any_configured,
-        "providers": providers_out,
+        "any_configured": configured_count > 0,
+        "all_configured": configured_count == 3,
+        "configured_count": configured_count,
+        "cores": cores_out,
+        "available_models": sorted(
+            m for m in MODEL_PRICING_PER_1M.keys() if not m.startswith("mock:")
+        ),
     }
 
 
 @app.put("/api/keys")
-async def update_api_key(req: ProviderKeyUpdate) -> Dict[str, Any]:
-    cfg = PROVIDER_DEFAULTS[req.provider]
-    primary_key_env = cfg["api_key_envs"][0]
-    _persist_env_var(primary_key_env, req.api_key.strip())
+async def update_api_keys(req: CoreKeysUpdateRequest) -> Dict[str, Any]:
+    key_fields = {
+        "main": req.main_api_key,
+        "sub_a": req.sub_a_api_key,
+        "sub_b": req.sub_b_api_key,
+    }
+    for core, val in key_fields.items():
+        if val is not None and val.strip():
+            _persist_env_var(CORE_API_KEY_ENVS[core], val.strip())
 
-    if req.base_url and req.base_url.strip():
-        _persist_env_var(cfg["base_url_env"], req.base_url.strip())
-
+    model_updates = {
+        "main": req.main_model,
+        "sub_a": req.sub_a_model,
+        "sub_b": req.sub_b_model,
+    }
     applied_model_map: Optional[Dict[str, str]] = None
-    if req.auto_map_models:
-        rec = dict(PROVIDER_RECOMMENDED_MAPS[req.provider])
-        _persist_env_var("DEFAULT_MAIN_MODEL", rec["main"])
-        _persist_env_var("DEFAULT_SUB_A_MODEL", rec["sub_a"])
-        _persist_env_var("DEFAULT_SUB_B_MODEL", rec["sub_b"])
-        applied_model_map = rec
+    if any(v and v.strip() for v in model_updates.values()):
+        base_map = (
+            (await store.ensure_session(req.session_id))["model_map"]
+            if req.session_id
+            else {
+                "main": os.getenv("DEFAULT_MAIN_MODEL", "deepseek:deepseek-reasoner"),
+                "sub_a": os.getenv("DEFAULT_SUB_A_MODEL", "deepseek:deepseek-chat"),
+                "sub_b": os.getenv("DEFAULT_SUB_B_MODEL", "qwen:qwen-turbo"),
+            }
+        )
+        new_map = dict(base_map)
+        env_model_names = {
+            "main": "DEFAULT_MAIN_MODEL",
+            "sub_a": "DEFAULT_SUB_A_MODEL",
+            "sub_b": "DEFAULT_SUB_B_MODEL",
+        }
+        for core, mval in model_updates.items():
+            if mval and mval.strip():
+                new_map[core] = mval.strip()
+                _persist_env_var(env_model_names[core], mval.strip())
+        applied_model_map = new_map
         if req.session_id:
             await store.save_session_state(
                 session_id=req.session_id,
-                model_map_json=json.dumps(rec, ensure_ascii=False),
+                model_map_json=json.dumps(new_map, ensure_ascii=False),
             )
             if req.session_id in _orchestrators:
-                _orchestrators[req.session_id].model_map = rec
+                _orchestrators[req.session_id].model_map = new_map
 
-    status = await get_api_keys_status()
+    status = await get_api_keys_status(session_id=req.session_id)
     return {
         "saved": True,
-        "provider": req.provider,
         "applied_model_map": applied_model_map,
         **status,
     }
@@ -284,6 +364,25 @@ async def update_api_key(req: ProviderKeyUpdate) -> Dict[str, Any]:
 # ----------------------------------------------------------------------
 # SSE Streaming Chat
 # ----------------------------------------------------------------------
+
+
+@app.post("/api/sessions/{session_id}/refine")
+async def refine_prompt_endpoint(session_id: str, req: RefineRequest) -> Dict[str, Any]:
+    orch = await get_orchestrator(session_id)
+    try:
+        prep = await orch.refine_only(req.message.strip())
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {
+        "original": req.message.strip(),
+        "refined": prep.refined_prompt,
+        "was_refined": prep.was_refined,
+        "refinement_type": prep.refinement_type,
+        "scenario": prep.scenario,
+        "high_complexity": prep.high_complexity,
+        "recall_turns": prep.recall_turns,
+        "record_memory": prep.record_memory,
+    }
 
 
 @app.post("/api/sessions/{session_id}/chat/stream")
@@ -317,6 +416,7 @@ async def chat_stream(session_id: str, req: ChatStreamRequest) -> StreamingRespo
                 memory_policy=req.memory_policy,
                 user_feedback=req.user_feedback,
                 plugin_prompt=plugin_prompt,
+                eco_profile=req.eco_profile,
             ):
                 payload = json.dumps(event, ensure_ascii=False)
                 yield f"data: {payload}\n\n"
@@ -349,6 +449,28 @@ async def get_billing(
     usd_to_cny: float = Query(default=7.25, gt=0.0, le=100.0),
 ) -> Dict[str, Any]:
     return await store.get_session_billing(session_id=session_id, usd_to_cny=usd_to_cny)
+
+
+@app.put("/api/sessions/{session_id}/budget")
+async def put_budget(session_id: str, req: BudgetPutRequest) -> Dict[str, Any]:
+    limit_val = req.budget_limit_cny
+    if limit_val is not None and limit_val <= 0:
+        limit_val = None
+    cfg = await store.update_session_settings(
+        session_id=session_id,
+        budget_limit_cny=limit_val,
+    )
+    if session_id in _orchestrators:
+        _orchestrators[session_id].model_map = cfg
+        _orchestrators[session_id].budget_limit_cny = limit_val
+    billing = await store.get_session_billing(session_id=session_id)
+    return {
+        "session_id": session_id,
+        "budget_limit_cny": limit_val,
+        "budget_used_percent": billing["budget_used_percent"],
+        "budget_exceeded": billing["budget_exceeded"],
+        "budget_warning": billing["budget_warning"],
+    }
 
 
 # ----------------------------------------------------------------------
@@ -399,6 +521,7 @@ async def get_memory(session_id: str) -> Dict[str, Any]:
     return {
         "session_id": session_id,
         "memory": session["hot_memory"],
+        "locked_memory_keys": session["model_map"].get("locked_memory_keys", []),
     }
 
 
@@ -421,6 +544,21 @@ async def put_memory(session_id: str, req: MemoryPutRequest) -> Dict[str, Any]:
     }
 
 
+@app.patch("/api/sessions/{session_id}/memory/locks")
+async def patch_memory_locks(session_id: str, req: MemoryLocksPatchRequest) -> Dict[str, Any]:
+    cfg = await store.update_session_settings(
+        session_id=session_id,
+        locked_memory_keys=req.locked_memory_keys,
+    )
+    if session_id in _orchestrators:
+        _orchestrators[session_id].model_map = cfg
+        _orchestrators[session_id].locked_memory_keys = list(cfg["locked_memory_keys"])
+    return {
+        "session_id": session_id,
+        "locked_memory_keys": cfg["locked_memory_keys"],
+    }
+
+
 # ----------------------------------------------------------------------
 # Model Config
 # ----------------------------------------------------------------------
@@ -429,9 +567,13 @@ async def put_memory(session_id: str, req: MemoryPutRequest) -> Dict[str, Any]:
 @app.get("/api/sessions/{session_id}/config")
 async def get_config(session_id: str) -> Dict[str, Any]:
     session = await store.ensure_session(session_id)
+    mm = session["model_map"]
     return {
         "session_id": session_id,
-        "model_map": session["model_map"],
+        "model_map": mm,
+        "eco_profile": mm.get("eco_profile", "balanced"),
+        "budget_limit_cny": mm.get("budget_limit_cny"),
+        "locked_memory_keys": mm.get("locked_memory_keys", []),
         "available_models": sorted(
             m for m in MODEL_PRICING_PER_1M.keys() if not m.startswith("mock:")
         ),
@@ -440,16 +582,26 @@ async def get_config(session_id: str) -> Dict[str, Any]:
 
 @app.put("/api/sessions/{session_id}/config")
 async def put_config(session_id: str, req: ModelConfigPutRequest) -> Dict[str, Any]:
-    new_map = {"main": req.main.strip(), "sub_a": req.sub_a.strip(), "sub_b": req.sub_b.strip()}
-    await store.save_session_state(
-        session_id=session_id,
-        model_map_json=json.dumps(new_map, ensure_ascii=False),
-    )
+    overrides: Dict[str, str] = {}
+    if req.main:
+        overrides["main"] = req.main.strip()
+    if req.sub_a:
+        overrides["sub_a"] = req.sub_a.strip()
+    if req.sub_b:
+        overrides["sub_b"] = req.sub_b.strip()
+
+    kwargs: Dict[str, Any] = {"model_overrides": overrides or None}
+    if req.eco_profile is not None:
+        kwargs["eco_profile"] = req.eco_profile
+
+    new_cfg = await store.update_session_settings(session_id=session_id, **kwargs)
     if session_id in _orchestrators:
-        _orchestrators[session_id].model_map = new_map
+        _orchestrators[session_id].model_map = new_cfg
+        _orchestrators[session_id].eco_profile = new_cfg["eco_profile"]
     return {
         "session_id": session_id,
-        "model_map": new_map,
+        "model_map": new_cfg,
+        "eco_profile": new_cfg["eco_profile"],
     }
 
 

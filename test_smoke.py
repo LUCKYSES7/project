@@ -31,6 +31,8 @@ class SmokeMockLLMClient(LLMClient):
         self.calls: List[Dict[str, Any]] = []
         self.preprocess_queue: List[Dict[str, Any]] = []
         self.deep_main_chunks: Optional[List[str]] = None
+        self.sub_a_override_chunks: Optional[List[str]] = None
+        self.historian_override_memory: Optional[Dict[str, Any]] = None
 
     def enqueue_preprocess(self, result: Dict[str, Any]) -> None:
         self.preprocess_queue.append(result)
@@ -68,21 +70,24 @@ class SmokeMockLLMClient(LLMClient):
                 }
             output = json.dumps(payload, ensure_ascii=False)
         elif "热记忆状态整理模块" in system_prompt:
-            output = json.dumps(
-                {
-                    "meta": {
-                        "current_turn": 1,
-                        "active_topic": "算法与数据结构自主学习",
-                        "current_scenario": "logic_code",
+            if self.historian_override_memory is not None:
+                output = json.dumps(self.historian_override_memory, ensure_ascii=False)
+            else:
+                output = json.dumps(
+                    {
+                        "meta": {
+                            "current_turn": 1,
+                            "active_topic": "算法与数据结构自主学习",
+                            "current_scenario": "logic_code",
+                        },
+                        "profile": {"major": "计算机科学与技术"},
+                        "decisions": ["优先使用 Eco 模式进行常规刷题"],
+                        "exact_entities": {"course": "数据结构与算法"},
+                        "open_loops": ["复习红黑树旋转条件"],
+                        "timeline_index": ["T1: 学习快速排序与时间复杂度"],
                     },
-                    "profile": {"major": "计算机科学与技术"},
-                    "decisions": ["优先使用 Eco 模式进行常规刷题"],
-                    "exact_entities": {"course": "数据结构与算法"},
-                    "open_loops": ["复习红黑树旋转条件"],
-                    "timeline_index": ["T1: 学习快速排序与时间复杂度"],
-                },
-                ensure_ascii=False,
-            )
+                    ensure_ascii=False,
+                )
         elif "核心推理骨架" in system_prompt:
             output = (
                 "核心骨架：\n"
@@ -143,6 +148,13 @@ class SmokeMockLLMClient(LLMClient):
                 "抱歉前序回答不够准确，主核为你重新严格推导：\n",
                 "二分查找的循环不变式需确保区间单调收缩，右边界更新为 mid - 1。",
             ]
+        elif "低置信度自检告警" in system_prompt:
+            chunks = [
+                "主核升级重答：已给出完整闭合的 Python 实现：\n",
+                "```python\ndef binary_search(arr, target):\n    return 0\n```",
+            ]
+        elif self.sub_a_override_chunks is not None and "副核 A" in system_prompt:
+            chunks = list(self.sub_a_override_chunks)
         else:
             chunks = [
                 "快速排序平均时间复杂度为 O(n log n)，",
@@ -577,6 +589,249 @@ def test_billing_and_vs_single_main_savings() -> None:
     asyncio.run(_run())
 
 
+# ==============================================================================
+# Test 7: eco_profile threshold switch (extreme_save / balanced / safe)
+# ==============================================================================
+def test_eco_profile_threshold_switch() -> None:
+    async def _run() -> None:
+        db_path = _make_temp_db()
+        try:
+            storage = SQLiteStorage(db_path=db_path)
+            await storage.init_db()
+            mock_llm = SmokeMockLLMClient()
+            orch = TriCoreOrchestrator("sess-profile", mock_llm, storage, model_map=MOCK_MODEL_MAP)
+            await orch.initialize()
+
+            # Case 1: extreme_save keeps non-algorithm high_complexity task on fast_path_sub_a
+            mock_llm.enqueue_preprocess(
+                {
+                    "refined_prompt": "整理近代史课程复习提纲并补充时间轴",
+                    "scenario": "fact_analysis",
+                    "high_complexity": True,
+                    "negative_feedback": False,
+                    "recall_turns": [],
+                    "record_memory": False,
+                }
+            )
+            r_ext = await _collect_stream(
+                orch,
+                user_message="帮我整理近代史复习提纲",
+                mode="eco",
+                memory_policy="off",
+                eco_profile="extreme_save",
+            )
+            assert r_ext["done"]["route"] == "fast_path_sub_a"
+
+            # Case 2: balanced routes high_complexity task to skeleton_fill
+            mock_llm.enqueue_preprocess(
+                {
+                    "refined_prompt": "整理近代史课程复习提纲并补充时间轴",
+                    "scenario": "fact_analysis",
+                    "high_complexity": True,
+                    "negative_feedback": False,
+                    "recall_turns": [],
+                    "record_memory": False,
+                }
+            )
+            r_bal = await _collect_stream(
+                orch,
+                user_message="帮我整理近代史复习提纲",
+                mode="eco",
+                memory_policy="off",
+                eco_profile="balanced",
+            )
+            assert r_bal["done"]["route"] == "skeleton_fill"
+
+            # Case 3: safe escalates even low-complexity coding/math query to skeleton_fill
+            mock_llm.enqueue_preprocess(
+                {
+                    "refined_prompt": "解释 Python 列表切片语法",
+                    "scenario": "logic_code",
+                    "high_complexity": False,
+                    "negative_feedback": False,
+                    "recall_turns": [],
+                    "record_memory": False,
+                }
+            )
+            r_safe = await _collect_stream(
+                orch,
+                user_message="Python 代码里切片怎么写？",
+                mode="eco",
+                memory_policy="off",
+                eco_profile="safe",
+            )
+            assert r_safe["done"]["route"] == "skeleton_fill"
+        finally:
+            _cleanup_db(db_path)
+
+    asyncio.run(_run())
+
+
+# ==============================================================================
+# Test 8: sub_a low-confidence self-check -> auto_upgrade_main + weight penalty
+# ==============================================================================
+def test_sub_a_auto_upgrade_on_low_confidence() -> None:
+    async def _run() -> None:
+        db_path = _make_temp_db()
+        try:
+            storage = SQLiteStorage(db_path=db_path)
+            await storage.init_db()
+            mock_llm = SmokeMockLLMClient()
+            # Unclosed markdown code fence + uncertainty phrase
+            mock_llm.sub_a_override_chunks = [
+                "我不确定这段 Python 代码是否正确：\n```python\ndef binary_search(arr, target):\n    pass"
+            ]
+            orch = TriCoreOrchestrator("sess-upgrade", mock_llm, storage, model_map=MOCK_MODEL_MAP)
+            await orch.initialize()
+
+            before_w = orch.weight_engine.get_state("logic_code", "sub_a").current_weight
+            mock_llm.enqueue_preprocess(
+                {
+                    "refined_prompt": "写一个 Python 二分查找函数",
+                    "scenario": "logic_code",
+                    "high_complexity": False,
+                    "negative_feedback": False,
+                    "recall_turns": [],
+                    "record_memory": False,
+                }
+            )
+            res = await _collect_stream(
+                orch,
+                user_message="请帮我写一段 Python 二分查找代码",
+                mode="eco",
+                memory_policy="off",
+            )
+            await orch.wait_background_tasks()
+
+            after_w = orch.weight_engine.get_state("logic_code", "sub_a").current_weight
+            assert res["done"]["route"] == "auto_upgrade_main"
+            assert any(s["stage"] == "auto_upgrade_main" for s in res["statuses"])
+            assert after_w == round(before_w - 3.0, 2)
+            assert "主核升级重答" in res["text"]
+        finally:
+            _cleanup_db(db_path)
+
+    asyncio.run(_run())
+
+
+# ==============================================================================
+# Test 9: Session budget limit forces Deep -> Eco lock
+# ==============================================================================
+def test_session_budget_limit_lock_eco() -> None:
+    async def _run() -> None:
+        db_path = _make_temp_db()
+        try:
+            storage = SQLiteStorage(db_path=db_path)
+            await storage.init_db()
+            mock_llm = SmokeMockLLMClient()
+            orch = TriCoreOrchestrator("sess-budget", mock_llm, storage, model_map=MOCK_MODEL_MAP)
+            await orch.initialize()
+
+            # Set a tiny budget limit (¥0.0001) and log usage exceeding it
+            await storage.update_session_settings("sess-budget", budget_limit_cny=0.0001)
+            await storage.log_usage("sess-budget", "main", "mock:main-pro", 5000, 2000, 0.0325)
+
+            billing = await storage.get_session_billing("sess-budget", usd_to_cny=7.25)
+            assert billing["budget_exceeded"] is True
+            assert billing["budget_warning"] is True
+
+            mock_llm.enqueue_preprocess(
+                {
+                    "refined_prompt": "分析红黑树平衡条件",
+                    "scenario": "logic_code",
+                    "high_complexity": False,
+                    "negative_feedback": False,
+                    "recall_turns": [],
+                    "record_memory": False,
+                }
+            )
+            # Request deep mode -> must be automatically downgraded to eco
+            res = await _collect_stream(
+                orch,
+                user_message="用 Deep 模式详细分析红黑树",
+                mode="deep",
+                memory_policy="off",
+            )
+            await orch.wait_background_tasks()
+
+            assert res["done"]["mode"] == "eco"
+            assert res["done"]["budget_downgraded"] is True
+            assert res["done"]["budget_warning"] is True
+            assert res["done"]["route"] != "deep_parallel"
+            assert any(s["stage"] == "budget_downgrade" for s in res["statuses"])
+        finally:
+            _cleanup_db(db_path)
+
+    asyncio.run(_run())
+
+
+# ==============================================================================
+# Test 10: Hot memory field read-only lock prevents historian overwrite
+# ==============================================================================
+def test_memory_field_readonly_lock() -> None:
+    async def _run() -> None:
+        db_path = _make_temp_db()
+        try:
+            storage = SQLiteStorage(db_path=db_path)
+            await storage.init_db()
+            mock_llm = SmokeMockLLMClient()
+            orch = TriCoreOrchestrator("sess-memlock", mock_llm, storage, model_map=MOCK_MODEL_MAP)
+            await orch.initialize()
+
+            # Set protected exact_entities and lock it
+            original_entities = {"cache_class": "FastRingBuffer", "capacity": 1024}
+            orch.hot_memory["exact_entities"] = dict(original_entities)
+            await storage.save_session_state(
+                "sess-memlock",
+                hot_memory_json=json.dumps(orch.hot_memory, ensure_ascii=False),
+            )
+            await storage.update_session_settings(
+                "sess-memlock",
+                locked_memory_keys=["exact_entities"],
+            )
+            orch.locked_memory_keys = ["exact_entities"]
+
+            # Mock historian attempts to tamper with exact_entities while updating profile
+            mock_llm.historian_override_memory = {
+                "meta": {"current_turn": 1, "active_topic": "缓存设计", "current_scenario": "logic_code"},
+                "profile": {"major": "软件工程"},
+                "decisions": ["使用无锁环形缓冲区"],
+                "exact_entities": {"cache_class": "TAMPERED_WRONG_NAME", "capacity": 99999},
+                "open_loops": ["测试吞吐量"],
+                "timeline_index": ["T1: 修改测试"],
+            }
+
+            mock_llm.enqueue_preprocess(
+                {
+                    "refined_prompt": "讨论无锁环形缓冲区吞吐量",
+                    "scenario": "logic_code",
+                    "high_complexity": False,
+                    "negative_feedback": False,
+                    "recall_turns": [],
+                    "record_memory": True,
+                }
+            )
+            await _collect_stream(
+                orch,
+                user_message="聊聊环形缓冲区吞吐量优化",
+                mode="eco",
+                memory_policy="force",
+            )
+            await orch.wait_background_tasks()
+
+            persisted = await storage.ensure_session("sess-memlock")
+            assert persisted["hot_memory"]["exact_entities"] == original_entities, (
+                "Locked exact_entities must remain untouched despite historian overwrite attempt"
+            )
+            assert persisted["hot_memory"]["profile"]["major"] == "软件工程", (
+                "Unlocked fields like profile must still update normally"
+            )
+        finally:
+            _cleanup_db(db_path)
+
+    asyncio.run(_run())
+
+
 if __name__ == "__main__":
     tests = [
         test_eco_fast_path_and_skeleton_fill,
@@ -585,6 +840,10 @@ if __name__ == "__main__":
         test_gated_memory_skip_on_chitchat,
         test_sqlite_persistence_and_cold_memory_recall,
         test_billing_and_vs_single_main_savings,
+        test_eco_profile_threshold_switch,
+        test_sub_a_auto_upgrade_on_low_confidence,
+        test_session_budget_limit_lock_eco,
+        test_memory_field_readonly_lock,
     ]
     for fn in tests:
         fn()

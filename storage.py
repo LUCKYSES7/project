@@ -18,6 +18,8 @@ DEFAULT_MODEL_MAP: Dict[str, str] = {
     "sub_b": os.getenv("DEFAULT_SUB_B_MODEL", "qwen:qwen-turbo"),
 }
 
+_UNSET = object()
+
 DEFAULT_MEMORY_TEMPLATE: Dict[str, Any] = {
     "meta": {
         "current_turn": 0,
@@ -68,12 +70,36 @@ BUILTIN_PLUGINS: List[Dict[str, str]] = [
 ]
 
 
-def _default_model_map_from_env() -> Dict[str, str]:
+def _default_model_map_from_env() -> Dict[str, Any]:
     return {
         "main": os.getenv("DEFAULT_MAIN_MODEL", DEFAULT_MODEL_MAP["main"]),
         "sub_a": os.getenv("DEFAULT_SUB_A_MODEL", DEFAULT_MODEL_MAP["sub_a"]),
         "sub_b": os.getenv("DEFAULT_SUB_B_MODEL", DEFAULT_MODEL_MAP["sub_b"]),
+        "eco_profile": "balanced",
+        "budget_limit_cny": None,
+        "locked_memory_keys": [],
     }
+
+
+def _normalize_session_config(raw: Dict[str, Any]) -> Dict[str, Any]:
+    defaults = _default_model_map_from_env()
+    merged = dict(defaults)
+    if isinstance(raw, dict):
+        merged.update(raw)
+    if merged.get("eco_profile") not in ("extreme_save", "balanced", "safe"):
+        merged["eco_profile"] = "balanced"
+    bl = merged.get("budget_limit_cny")
+    if bl is not None:
+        try:
+            merged["budget_limit_cny"] = float(bl)
+        except (TypeError, ValueError):
+            merged["budget_limit_cny"] = None
+    locks = merged.get("locked_memory_keys")
+    if not isinstance(locks, list):
+        merged["locked_memory_keys"] = []
+    else:
+        merged["locked_memory_keys"] = [str(k) for k in locks]
+    return merged
 
 
 class SQLiteStorage:
@@ -114,6 +140,7 @@ class SQLiteStorage:
                     turn_id INTEGER NOT NULL,
                     scenario TEXT NOT NULL,
                     user_message TEXT NOT NULL,
+                    refined_prompt TEXT NOT NULL DEFAULT '',
                     main_answer TEXT NOT NULL,
                     route TEXT NOT NULL,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -152,6 +179,15 @@ class SQLiteStorage:
                 );
                 """
             )
+            # Safe schema migration for existing DBs lacking refined_prompt
+            cols = {
+                r["name"]
+                for r in conn.execute("PRAGMA table_info(cold_turns)").fetchall()
+            }
+            if "refined_prompt" not in cols:
+                conn.execute(
+                    "ALTER TABLE cold_turns ADD COLUMN refined_prompt TEXT NOT NULL DEFAULT ''"
+                )
             conn.commit()
 
     async def init_db(self) -> None:
@@ -199,13 +235,13 @@ class SQLiteStorage:
                     "session_id": row["session_id"],
                     "weight_matrix": json.loads(row["weight_matrix_json"]),
                     "hot_memory": json.loads(row["hot_memory_json"]),
-                    "model_map": json.loads(row["model_map_json"]),
+                    "model_map": _normalize_session_config(json.loads(row["model_map_json"])),
                     "updated_at": row["updated_at"],
                 }
 
             weights = WeightEngine().to_dict()
             memory = json.loads(json.dumps(DEFAULT_MEMORY_TEMPLATE))
-            mmap = dict(model_map) if model_map else _default_model_map_from_env()
+            mmap = _normalize_session_config(dict(model_map) if model_map else _default_model_map_from_env())
             conn.execute(
                 """
                 INSERT INTO sessions (session_id, weight_matrix_json, hot_memory_json, model_map_json)
@@ -279,6 +315,50 @@ class SQLiteStorage:
             model_map_json,
         )
 
+    def _update_session_settings_sync(
+        self,
+        session_id: str,
+        eco_profile: Any = _UNSET,
+        budget_limit_cny: Any = _UNSET,
+        locked_memory_keys: Any = _UNSET,
+        model_overrides: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        sess = self._ensure_session_sync(session_id)
+        cfg = _normalize_session_config(sess["model_map"])
+        if model_overrides:
+            for k in ("main", "sub_a", "sub_b"):
+                if k in model_overrides and model_overrides[k]:
+                    cfg[k] = str(model_overrides[k]).strip()
+        if eco_profile is not _UNSET:
+            cfg["eco_profile"] = eco_profile
+        if budget_limit_cny is not _UNSET:
+            cfg["budget_limit_cny"] = None if budget_limit_cny is None else float(budget_limit_cny)
+        if locked_memory_keys is not _UNSET:
+            cfg["locked_memory_keys"] = list(dict.fromkeys(str(k) for k in locked_memory_keys))
+        cfg = _normalize_session_config(cfg)
+        self._save_session_state_sync(
+            session_id=session_id,
+            model_map_json=json.dumps(cfg, ensure_ascii=False),
+        )
+        return cfg
+
+    async def update_session_settings(
+        self,
+        session_id: str,
+        eco_profile: Any = _UNSET,
+        budget_limit_cny: Any = _UNSET,
+        locked_memory_keys: Any = _UNSET,
+        model_overrides: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        return await asyncio.to_thread(
+            self._update_session_settings_sync,
+            session_id,
+            eco_profile,
+            budget_limit_cny,
+            locked_memory_keys,
+            model_overrides,
+        )
+
     def _list_sessions_sync(self, limit: int = 30) -> List[Dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute(
@@ -320,20 +400,22 @@ class SQLiteStorage:
         user_message: str,
         main_answer: str,
         route: str,
+        refined_prompt: str = "",
     ) -> None:
         self._ensure_session_sync(session_id)
         with self._connect() as conn:
             conn.execute(
                 """
-                INSERT INTO cold_turns (session_id, turn_id, scenario, user_message, main_answer, route)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO cold_turns (session_id, turn_id, scenario, user_message, refined_prompt, main_answer, route)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(session_id, turn_id) DO UPDATE SET
                     scenario = excluded.scenario,
                     user_message = excluded.user_message,
+                    refined_prompt = excluded.refined_prompt,
                     main_answer = excluded.main_answer,
                     route = excluded.route
                 """,
-                (session_id, turn_id, scenario, user_message, main_answer, route),
+                (session_id, turn_id, scenario, user_message, refined_prompt, main_answer, route),
             )
             conn.commit()
 
@@ -345,6 +427,7 @@ class SQLiteStorage:
         user_message: str,
         main_answer: str,
         route: str,
+        refined_prompt: str = "",
     ) -> None:
         await asyncio.to_thread(
             self._save_cold_turn_sync,
@@ -354,6 +437,7 @@ class SQLiteStorage:
             user_message,
             main_answer,
             route,
+            refined_prompt,
         )
 
     def _get_cold_turns_sync(
@@ -369,7 +453,7 @@ class SQLiteStorage:
                 placeholders = ",".join("?" for _ in clean_ids)
                 rows = conn.execute(
                     f"""
-                    SELECT turn_id, scenario, user_message, main_answer, route, created_at
+                    SELECT turn_id, scenario, user_message, refined_prompt, main_answer, route, created_at
                     FROM cold_turns
                     WHERE session_id = ? AND turn_id IN ({placeholders})
                     ORDER BY turn_id ASC
@@ -379,7 +463,7 @@ class SQLiteStorage:
             else:
                 rows = conn.execute(
                     """
-                    SELECT turn_id, scenario, user_message, main_answer, route, created_at
+                    SELECT turn_id, scenario, user_message, refined_prompt, main_answer, route, created_at
                     FROM cold_turns
                     WHERE session_id = ?
                     ORDER BY turn_id ASC
@@ -625,16 +709,33 @@ class SQLiteStorage:
             else 0.0
         )
 
+        actual_cost_cny = round(total_cost_usd * usd_to_cny, 6)
+        budget_limit_cny = model_map.get("budget_limit_cny")
+        if budget_limit_cny is not None and float(budget_limit_cny) > 0:
+            limit_val = float(budget_limit_cny)
+            budget_used_percent = round((actual_cost_cny / limit_val) * 100.0, 1)
+            budget_exceeded = actual_cost_cny >= limit_val
+            budget_warning = budget_used_percent >= 80.0
+        else:
+            limit_val = None
+            budget_used_percent = 0.0
+            budget_exceeded = False
+            budget_warning = False
+
         return {
             "session_id": session_id,
             "usd_to_cny": usd_to_cny,
+            "budget_limit_cny": limit_val,
+            "budget_used_percent": budget_used_percent,
+            "budget_exceeded": budget_exceeded,
+            "budget_warning": budget_warning,
             "totals": {
                 "calls": total_calls,
                 "prompt_tokens": total_prompt,
                 "completion_tokens": total_completion,
                 "total_tokens": total_prompt + total_completion,
                 "cost_usd": round(total_cost_usd, 8),
-                "cost_cny": round(total_cost_usd * usd_to_cny, 6),
+                "cost_cny": actual_cost_cny,
             },
             "by_role": by_role,
             "sleep_savings": {
@@ -654,7 +755,7 @@ class SQLiteStorage:
                 "baseline_cost_usd": round(baseline_cost_usd, 8),
                 "baseline_cost_cny": round(baseline_cost_cny, 6),
                 "actual_cost_usd": round(total_cost_usd, 8),
-                "actual_cost_cny": round(total_cost_usd * usd_to_cny, 6),
+                "actual_cost_cny": actual_cost_cny,
                 "net_saved_usd": round(net_saved_usd, 8),
                 "net_saved_cny": round(net_saved_cny, 6),
                 "saved_percent": saved_percent,

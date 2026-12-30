@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import inspect
 import json
 import os
@@ -10,6 +11,23 @@ from dataclasses import dataclass
 from typing import Any, AsyncIterator, Awaitable, Callable, Dict, Optional, Tuple, Union
 
 import httpx
+
+# Tracks which logical core ("main" | "sub_a" | "sub_b") is making the current LLM request
+CURRENT_CORE_VAR: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    "tricore_current_core", default=None
+)
+
+CORE_API_KEY_ENVS: Dict[str, str] = {
+    "main": "MAIN_API_KEY",
+    "sub_a": "SUB_A_API_KEY",
+    "sub_b": "SUB_B_API_KEY",
+}
+
+CORE_BASE_URL_ENVS: Dict[str, str] = {
+    "main": "MAIN_BASE_URL",
+    "sub_a": "SUB_A_BASE_URL",
+    "sub_b": "SUB_B_BASE_URL",
+}
 
 # USD per 1M tokens: (input_price_usd, output_price_usd)
 MODEL_PRICING_PER_1M: Dict[str, Tuple[float, float]] = {
@@ -192,9 +210,11 @@ class MultiProviderLLMClient(LLMClient):
         return "openai", model.strip()
 
     @classmethod
-    def resolve_endpoint(cls, model: str) -> Tuple[str, str, str]:
+    def resolve_endpoint(cls, model: str, core: Optional[str] = None) -> Tuple[str, str, str]:
         provider, model_name = cls.parse_model(model)
+        active_core = core or CURRENT_CORE_VAR.get()
         cfg = PROVIDER_DEFAULTS.get(provider)
+
         if cfg is None:
             # Support custom OpenAI-compatible providers via <PROVIDER>_BASE_URL & <PROVIDER>_API_KEY
             prefix = provider.upper()
@@ -211,10 +231,20 @@ class MultiProviderLLMClient(LLMClient):
                     api_key = val
                     break
 
+        # Per-core override takes precedence when configured in Web UI or .env
+        if active_core in CORE_API_KEY_ENVS:
+            core_key = os.getenv(CORE_API_KEY_ENVS[active_core], "").strip()
+            if core_key:
+                api_key = core_key
+            core_base = os.getenv(CORE_BASE_URL_ENVS[active_core], "").strip()
+            if core_base:
+                base_url = core_base
+
         if not api_key:
+            core_hint = f" (core '{active_core}')" if active_core else ""
             raise RuntimeError(
-                f"Missing API key for provider '{provider}' (model '{model}'). "
-                f"Please configure it in .env."
+                f"Missing API key for provider '{provider}'{core_hint} (model '{model}'). "
+                f"请在网页「配置 API 密钥」中填入对应核心的 API 密钥。"
             )
 
         endpoint = base_url.rstrip("/") + "/chat/completions"
