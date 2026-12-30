@@ -6,6 +6,7 @@ import asyncio
 import copy
 import json
 import re
+import time
 from dataclasses import dataclass, field
 from typing import Any, AsyncIterator, Dict, List, Literal, Optional, Set
 
@@ -540,8 +541,12 @@ class TriCoreOrchestrator:
         user_feedback: Optional[str] = None,
         plugin_prompt: Optional[str] = None,
         eco_profile: Optional[EcoProfile] = None,
+        enable_refine: bool = True,
     ) -> AsyncIterator[Dict[str, Any]]:
         await self._ensure_initialized()
+
+        t_start = time.perf_counter()
+        t_first_token: Optional[float] = None
 
         active_eco_profile: EcoProfile = (
             eco_profile
@@ -579,19 +584,24 @@ class TriCoreOrchestrator:
         yield {
             "type": "status",
             "stage": "preprocess",
-            "detail": "正在进行口语提纯与意图路由...",
+            "detail": "正在进行口语提纯与意图路由..." if enable_refine else "正在分析任务意图与路由策略...",
         }
         prep = await self._run_preprocess(user_message, user_feedback=user_feedback)
         self.weight_engine.on_scenario_switch(prep.scenario)
-        yield {
-            "type": "refined_prompt",
-            "original": user_message,
-            "refined": prep.refined_prompt,
-            "was_refined": prep.was_refined,
-            "refinement_type": prep.refinement_type,
-            "scenario": prep.scenario,
-            "recall_turns": prep.recall_turns,
-        }
+        if not enable_refine:
+            prep.refined_prompt = user_message
+            prep.was_refined = False
+            prep.refinement_type = "none"
+        else:
+            yield {
+                "type": "refined_prompt",
+                "original": user_message,
+                "refined": prep.refined_prompt,
+                "was_refined": prep.was_refined,
+                "refinement_type": prep.refinement_type,
+                "scenario": prep.scenario,
+                "recall_turns": prep.recall_turns,
+            }
 
         # --------------------------------------------------------------
         # Stage 2: On-demand cold memory recall
@@ -643,6 +653,8 @@ class TriCoreOrchestrator:
                     temperature=0.25,
                     on_usage=self._usage_callback("main"),
                 ):
+                    if t_first_token is None:
+                        t_first_token = time.perf_counter()
                     answer_chunks.append(chunk)
                     yield {"type": "token", "content": chunk}
             finally:
@@ -671,6 +683,8 @@ class TriCoreOrchestrator:
                     temperature=0.3,
                     on_usage=self._usage_callback("sub_a"),
                 ):
+                    if t_first_token is None:
+                        t_first_token = time.perf_counter()
                     answer_chunks.append(chunk)
                     yield {"type": "token", "content": chunk}
             finally:
@@ -780,6 +794,8 @@ class TriCoreOrchestrator:
                     temperature=0.3,
                     on_usage=self._usage_callback("sub_a"),
                 ):
+                    if t_first_token is None:
+                        t_first_token = time.perf_counter()
                     answer_chunks.append(chunk)
                     yield {"type": "token", "content": chunk}
             finally:
@@ -879,6 +895,8 @@ class TriCoreOrchestrator:
                 ):
                     visible = stream_filter.feed(chunk)
                     if visible:
+                        if t_first_token is None:
+                            t_first_token = time.perf_counter()
                         answer_chunks.append(visible)
                         yield {"type": "token", "content": visible}
             finally:
@@ -949,6 +967,15 @@ class TriCoreOrchestrator:
             task.add_done_callback(self._bg_tasks.discard)
 
         billing_post = await self.storage.get_session_billing(self.session_id)
+        t_end = time.perf_counter()
+        total_time_s = round(max(0.01, t_end - t_start), 2)
+        thinking_time_s = round(
+            max(0.01, (t_first_token - t_start) if t_first_token is not None else total_time_s),
+            2,
+        )
+        gen_time_s = max(0.05, total_time_s - thinking_time_s)
+        output_tokens = estimate_tokens(final_answer) if final_answer else 0
+        tokens_per_sec = round(output_tokens / gen_time_s, 1) if output_tokens > 0 else 0.0
 
         # --------------------------------------------------------------
         # Stage 6: Done event
@@ -968,6 +995,12 @@ class TriCoreOrchestrator:
             "budget_warning": bool(billing_post.get("budget_warning", budget_warning)),
             "budget_exceeded": bool(billing_post.get("budget_exceeded", budget_exceeded)),
             "budget_downgraded": budget_downgraded,
+            "metrics": {
+                "thinking_time_s": thinking_time_s,
+                "total_time_s": total_time_s,
+                "output_tokens": output_tokens,
+                "tokens_per_sec": tokens_per_sec,
+            },
             "weight_logs": weight_logs,
             "sub_core_errors": sub_core_errors,
         }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -10,7 +11,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, Literal, Optional
 
-from dotenv import load_dotenv, set_key
+import httpx
+from dotenv import load_dotenv, set_key, unset_key
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
@@ -89,6 +91,7 @@ class ChatStreamRequest(BaseModel):
     mode: RunMode = "eco"
     memory_policy: MemoryPolicy = "auto"
     eco_profile: Optional[EcoProfile] = None
+    enable_refine: bool = False
     plugin_command: Optional[str] = None
     user_feedback: Optional[str] = None
 
@@ -205,6 +208,14 @@ class CoreKeysUpdateRequest(BaseModel):
     sub_b_model: Optional[str] = Field(default=None, max_length=120)
 
 
+class DetectKeyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    api_key: str = Field(..., min_length=8, max_length=512)
+    core: Literal["main", "sub_a", "sub_b"] = "main"
+    base_url: Optional[str] = Field(default=None, max_length=512)
+
+
 def _mask_secret(secret: str) -> str:
     s = secret.strip()
     if not s:
@@ -244,10 +255,29 @@ async def health_check() -> Dict[str, Any]:
     }
 
 
+class SessionsReorderRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    session_ids: list[str] = Field(default_factory=list)
+
+
 @app.get("/api/sessions")
 async def list_sessions() -> Dict[str, Any]:
     sessions = await store.list_sessions(limit=30)
     return {"sessions": sessions}
+
+
+@app.put("/api/sessions/reorder")
+async def reorder_sessions(req: SessionsReorderRequest) -> Dict[str, Any]:
+    await store.reorder_sessions(req.session_ids)
+    return {"reordered": True, "session_ids": req.session_ids}
+
+
+@app.delete("/api/sessions/{session_id}")
+async def delete_session(session_id: str) -> Dict[str, Any]:
+    deleted = await store.delete_session(session_id)
+    _orchestrators.pop(session_id, None)
+    return {"deleted": deleted, "session_id": session_id}
 
 
 @app.get("/api/sessions/{session_id}/turns")
@@ -256,18 +286,19 @@ async def get_session_turns(session_id: str) -> Dict[str, Any]:
     return {"session_id": session_id, "turns": turns}
 
 
-def _resolve_core_key_raw(core: str, model: str) -> str:
+def _resolve_core_key_info(core: str, model: str) -> tuple[str, str]:
+    """Return (raw_key, source) where source is 'core' | 'env' | 'none'."""
     direct = os.getenv(CORE_API_KEY_ENVS[core], "").strip()
     if direct:
-        return direct
+        return direct, "core"
     provider, _ = MultiProviderLLMClient.parse_model(model)
     cfg = PROVIDER_DEFAULTS.get(provider)
     if cfg:
         for env_name in cfg["api_key_envs"]:
             val = os.getenv(env_name, "").strip()
             if val:
-                return val
-    return ""
+                return val, "env"
+    return "", "none"
 
 
 @app.get("/api/keys")
@@ -286,12 +317,13 @@ async def get_api_keys_status(session_id: Optional[str] = Query(default=None)) -
     configured_count = 0
     for core in ("main", "sub_a", "sub_b"):
         model = model_map.get(core, "")
-        raw_key = _resolve_core_key_raw(core, model)
+        raw_key, source = _resolve_core_key_info(core, model)
         configured = bool(raw_key)
         if configured:
             configured_count += 1
         cores_out[core] = {
             "configured": configured,
+            "source": source,
             "masked_key": _mask_secret(raw_key),
             "model": model,
         }
@@ -304,6 +336,129 @@ async def get_api_keys_status(session_id: Optional[str] = Query(default=None)) -
         "available_models": sorted(
             m for m in MODEL_PRICING_PER_1M.keys() if not m.startswith("mock:")
         ),
+    }
+
+
+@app.delete("/api/keys")
+async def clear_all_api_keys(session_id: Optional[str] = Query(default=None)) -> Dict[str, Any]:
+    all_key_vars = [
+        "MAIN_API_KEY",
+        "SUB_A_API_KEY",
+        "SUB_B_API_KEY",
+        "OPENAI_API_KEY",
+        "DEEPSEEK_API_KEY",
+        "QWEN_API_KEY",
+        "DASHSCOPE_API_KEY",
+        "KIMI_API_KEY",
+        "MOONSHOT_API_KEY",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+    ]
+    env_path = BASE_DIR / ".env"
+    for var in all_key_vars:
+        os.environ.pop(var, None)
+        if env_path.exists():
+            unset_key(str(env_path), var)
+    status = await get_api_keys_status(session_id=session_id)
+    return {"cleared": True, **status}
+
+
+PROVIDER_DISPLAY_NAMES: Dict[str, str] = {
+    "deepseek": "DeepSeek",
+    "openai": "OpenAI",
+    "qwen": "通义千问 Qwen",
+    "kimi": "Kimi / Moonshot",
+    "gemini": "Google Gemini",
+}
+
+
+async def _probe_provider_models(
+    client: httpx.AsyncClient,
+    provider: str,
+    api_key: str,
+    base_url_override: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    cfg = PROVIDER_DEFAULTS[provider]
+    base_url = (
+        base_url_override.strip()
+        if base_url_override and base_url_override.strip()
+        else (os.getenv(cfg["base_url_env"], cfg["default_base_url"]) or cfg["default_base_url"])
+    )
+    url = base_url.rstrip("/") + "/models"
+    try:
+        resp = await client.get(
+            url,
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=6.0,
+        )
+        if resp.status_code != 200:
+            return None
+        data = resp.json()
+        raw_models = data.get("data") if isinstance(data, dict) else None
+        model_ids: list[str] = []
+        if isinstance(raw_models, list):
+            for item in raw_models:
+                if isinstance(item, dict) and item.get("id"):
+                    mid = str(item["id"]).strip()
+                    # Strip leading "models/" prefix returned by Gemini OpenAI-compat endpoint
+                    if mid.startswith("models/"):
+                        mid = mid[7:]
+                    model_ids.append(f"{provider}:{mid}")
+        return {
+            "provider": provider,
+            "provider_label": PROVIDER_DISPLAY_NAMES.get(provider, provider),
+            "models": sorted(set(model_ids)),
+        }
+    except Exception:
+        return None
+
+
+@app.post("/api/keys/detect")
+async def detect_api_key(req: DetectKeyRequest) -> Dict[str, Any]:
+    """Auto-detect provider & recommended model(s) from a pasted API key via live /models probe."""
+    key = req.api_key.strip()
+    if key.startswith("AIza"):
+        candidates = ["gemini"]
+    elif key.startswith(("sk-proj-", "sk-svcacct-")):
+        candidates = ["openai"]
+    else:
+        candidates = ["deepseek", "qwen", "kimi", "openai", "gemini"]
+
+    async with httpx.AsyncClient(timeout=httpx.Timeout(6.5, connect=4.0)) as client:
+        results = await asyncio.gather(
+            *(_probe_provider_models(client, prov, key, req.base_url) for prov in candidates),
+            return_exceptions=False,
+        )
+
+    matched = next((r for r in results if r is not None), None)
+    if matched is None:
+        return {
+            "detected": False,
+            "provider": None,
+            "provider_label": None,
+            "recommended_model": None,
+            "recommended_map": None,
+            "available_models": [],
+            "message": "未能自动识别该 API 密钥所属厂商，请检查密钥是否有效或手动指定 <provider>:<model>。",
+        }
+
+    prov = matched["provider"]
+    rec_map = dict(PROVIDER_RECOMMENDED_MAPS[prov])
+    live_models = matched["models"]
+
+    # Prefer recommended model if present in live_models; else pick first matching live model
+    chosen = rec_map.get(req.core, rec_map["main"])
+    if live_models and chosen not in live_models:
+        chosen = live_models[0]
+
+    return {
+        "detected": True,
+        "provider": prov,
+        "provider_label": matched["provider_label"],
+        "recommended_model": chosen,
+        "recommended_map": rec_map,
+        "available_models": live_models[:40],
+        "message": f"已识别为 {matched['provider_label']}",
     }
 
 
@@ -417,6 +572,7 @@ async def chat_stream(session_id: str, req: ChatStreamRequest) -> StreamingRespo
                 user_feedback=req.user_feedback,
                 plugin_prompt=plugin_prompt,
                 eco_profile=req.eco_profile,
+                enable_refine=req.enable_refine,
             ):
                 payload = json.dumps(event, ensure_ascii=False)
                 yield f"data: {payload}\n\n"

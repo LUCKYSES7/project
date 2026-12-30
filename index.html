@@ -81,7 +81,7 @@
           <line x1="12" y1="8" x2="12" y2="16" />
           <line x1="8" y1="12" x2="16" y2="12" />
         </svg>
-        <span>新会话</span>
+        <span data-i18n="new_chat">新会话</span>
       </button>
     </div>
 
@@ -92,7 +92,7 @@
         <svg class="w-4 h-4 text-[#A1A1AA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
         </svg>
-        <span>插件</span>
+        <span data-i18n="nav_plugins">插件</span>
       </button>
       <button type="button" data-open-tab="weights"
         class="nav-shortcut w-full px-2.5 py-2 rounded-lg hover:bg-[#26262A] flex items-center gap-2.5 transition-colors">
@@ -102,7 +102,7 @@
           <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
           <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
         </svg>
-        <span>路由权重</span>
+        <span data-i18n="nav_weights">路由权重</span>
       </button>
       <button type="button" data-open-tab="memory"
         class="nav-shortcut w-full px-2.5 py-2 rounded-lg hover:bg-[#26262A] flex items-center gap-2.5 transition-colors">
@@ -111,7 +111,7 @@
           <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
           <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
         </svg>
-        <span>上下文状态</span>
+        <span data-i18n="nav_memory">上下文状态</span>
       </button>
       <button type="button" data-open-tab="billing"
         class="nav-shortcut w-full px-2.5 py-2 rounded-lg hover:bg-[#26262A] flex items-center gap-2.5 transition-colors">
@@ -121,13 +121,13 @@
           <rect x="14" y="14" width="7" height="7" rx="1" />
           <rect x="3" y="14" width="7" height="7" rx="1" />
         </svg>
-        <span>模型与成本</span>
+        <span data-i18n="nav_billing">模型与成本</span>
       </button>
     </nav>
 
     <!-- Sessions / Workspace Section -->
     <div class="mt-4 px-4 flex items-center justify-between text-[11px] font-medium text-[#71717A]">
-      <span>工作区</span>
+      <span data-i18n="workspace">工作区</span>
       <button id="btn-refresh-sessions" type="button" title="刷新会话" class="hover:text-[#D4D4D8]">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="23 4 23 10 17 10" />
@@ -141,7 +141,7 @@
         <svg class="w-3.5 h-3.5 text-[#60A5FA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
         </svg>
-        <span>默认工作区</span>
+        <span data-i18n="default_workspace">默认工作区</span>
       </div>
       <div id="sessions-list" class="space-y-0.5 pl-1"></div>
     </div>
@@ -175,6 +175,10 @@
         </button>
 
         <div class="flex items-center gap-2">
+          <button id="btn-lang-toggle" type="button" title="Switch Language / 切换语言"
+            class="h-8 px-2.5 rounded-lg bg-[#1F1F23] hover:bg-[#28282D] border border-[#2E2E34] text-xs font-mono text-[#D4D4D8] hover:text-white transition-colors">
+            中文 / EN
+          </button>
           <button id="btn-open-key-modal-top" type="button"
             class="h-8 px-2.5 rounded-lg bg-[#1F1F23] hover:bg-[#28282D] border border-[#2E2E34] text-xs text-[#D4D4D8] flex items-center gap-1.5 transition-colors">
             <span id="top-key-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
@@ -205,7 +209,7 @@
               <circle cx="12" cy="13.5" r="2.3" fill="currentColor" />
             </svg>
             <h1 class="text-3xl font-semibold tracking-tight text-white">Tri-Code</h1>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#27272D] text-[#A1A1AA] border border-[#34343C]">
+            <span data-i18n="hero_badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#27272D] text-[#A1A1AA] border border-[#34343C]">
               异构协同
             </span>
           </div>
@@ -214,15 +218,15 @@
         <!-- Composer Wrapper (centered in empty state, anchored at bottom when chatting) -->
         <div id="composer-wrap" class="w-full px-4 pb-6 shrink-0">
           <div class="max-w-3xl mx-auto relative">
-            <!-- Above-Input Compact Selectors (just like screenshot's 默认工作区 / 标准模式) -->
+            <!-- Above-Input Compact Selectors -->
             <div class="flex flex-wrap items-center gap-3 mb-2.5 px-1 text-xs text-[#A1A1AA]">
               <!-- Mode Toggle -->
               <div class="inline-flex items-center gap-1 bg-[#1C1C20] border border-[#2C2C32] rounded-lg p-0.5">
-                <button id="btn-mode-eco" type="button"
+                <button id="btn-mode-eco" type="button" data-i18n="mode_eco"
                   class="px-2.5 py-1 rounded-md bg-[#2E2E35] text-white font-medium transition-colors">
                   Eco 模式
                 </button>
-                <button id="btn-mode-deep" type="button"
+                <button id="btn-mode-deep" type="button" data-i18n="mode_deep"
                   class="px-2.5 py-1 rounded-md text-[#9CA3AF] hover:text-white transition-colors">
                   Deep 模式
                 </button>
@@ -230,14 +234,22 @@
 
               <!-- Memory Gate Toggle -->
               <div class="inline-flex items-center gap-1 bg-[#1C1C20] border border-[#2C2C32] rounded-lg p-0.5">
-                <span class="px-1.5 text-[11px] text-[#71717A]">记忆</span>
-                <button type="button" data-mem="auto"
+                <span data-i18n="mem_label" class="px-1.5 text-[11px] text-[#71717A]">记忆</span>
+                <button type="button" data-mem="auto" data-i18n="mem_auto"
                   class="mem-btn px-2 py-1 rounded-md bg-[#2E2E35] text-white font-medium">自动</button>
-                <button type="button" data-mem="force"
+                <button type="button" data-mem="force" data-i18n="mem_force"
                   class="mem-btn px-2 py-1 rounded-md text-[#9CA3AF] hover:text-white">强制记录</button>
-                <button type="button" data-mem="off"
+                <button type="button" data-mem="off" data-i18n="mem_off"
                   class="mem-btn px-2 py-1 rounded-md text-[#9CA3AF] hover:text-white">跳过记录</button>
               </div>
+
+              <!-- Manual Prompt Refinement Toggle (OFF by default) -->
+              <button id="btn-toggle-refine" type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C1C20] border border-[#2C2C32] text-xs text-[#9CA3AF] hover:text-white transition-colors">
+                <span id="refine-toggle-dot" class="w-1.5 h-1.5 rounded-full bg-[#52525B]"></span>
+                <span data-i18n="refine_toggle_label">口语提纯</span>
+                <span id="refine-toggle-state" class="text-[10px] font-mono text-[#71717A]">OFF</span>
+              </button>
             </div>
 
             <!-- Refined Professional Prompt Banner (Above Input Box) -->
@@ -245,7 +257,7 @@
               class="hidden mb-2.5 rounded-xl bg-[#1A1D29] border border-[#2F3A5E] px-3.5 py-2.5 text-xs">
               <div class="flex items-center justify-between gap-2 mb-1">
                 <div class="flex items-center gap-2">
-                  <span class="px-1.5 py-0.5 rounded bg-[#4B6BFD]/25 text-[#93B4FF] text-[10px] font-medium">口语提纯</span>
+                  <span data-i18n="refine_badge" class="px-1.5 py-0.5 rounded bg-[#4B6BFD]/25 text-[#93B4FF] text-[10px] font-medium">口语提纯</span>
                   <span id="refined-preview-type" class="text-[11px] text-[#93B4FF]">专业化指令</span>
                 </div>
                 <button id="btn-close-refined-bar" type="button" class="text-[#71717A] hover:text-white text-xs">✕</button>
@@ -256,7 +268,7 @@
             <!-- Slash Command Plugin Dropdown -->
             <div id="plugin-autocomplete"
               class="hidden absolute bottom-full left-0 mb-2 w-full max-w-md bg-[#1F1F23] border border-[#323238] rounded-xl shadow-2xl overflow-hidden z-30">
-              <div class="px-3 py-1.5 text-[11px] font-medium text-[#8E8E93] border-b border-[#2C2C32] bg-[#19191C]">
+              <div data-i18n="ac_header" class="px-3 py-1.5 text-[11px] font-medium text-[#8E8E93] border-b border-[#2C2C32] bg-[#19191C]">
                 可用声明式插件（输入 / 过滤）
               </div>
               <div id="plugin-autocomplete-list" class="max-h-52 overflow-y-auto divide-y divide-[#2A2A30]"></div>
@@ -264,7 +276,7 @@
 
             <!-- Floating Rounded Input Card -->
             <div class="rounded-2xl bg-[#222226] border border-[#323238] focus-within:border-[#4B6BFD]/70 transition-colors px-4 pt-3.5 pb-2.5 shadow-lg">
-              <textarea id="chat-input" rows="2" placeholder="描述你想要学习或解决的问题，/ 调用声明式插件..."
+              <textarea id="chat-input" rows="2" data-i18n-placeholder="input_placeholder" placeholder="描述你想要学习或解决的问题，/ 调用声明式插件..."
                 class="w-full resize-none outline-none text-[14px] text-[#F4F4F5] placeholder-[#6E6E77] max-h-44 leading-6 bg-transparent select-text"></textarea>
 
               <div class="mt-2 flex items-center justify-between gap-2">
@@ -289,7 +301,7 @@
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                       <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
                     </svg>
-                    <span>口语提纯</span>
+                    <span data-i18n="refine_btn">口语提纯</span>
                   </button>
                 </div>
 
@@ -298,7 +310,7 @@
                   <button id="btn-model-pill" type="button" title="切换三核模型映射"
                     class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-[#2C2C32] text-xs text-[#A1A1AA] hover:text-white transition-colors">
                     <span class="px-1.5 py-0.5 rounded bg-[#2A3459] text-[#93B4FF] text-[10px] font-mono">3-CORE</span>
-                    <span id="active-model-label" class="font-mono text-[11px] max-w-[180px] truncate">deepseek-chat</span>
+                    <span id="active-model-label" class="font-mono text-[11px] max-w-[180px] truncate">未配置模型</span>
                   </button>
                   <button id="btn-send" type="button" title="发送 (Enter)"
                     class="w-8 h-8 rounded-full bg-[#4B6BFD] hover:bg-[#5B78FF] disabled:bg-[#323440] disabled:text-[#6E6E77] text-white flex items-center justify-center transition-colors">
@@ -338,7 +350,7 @@
     <aside id="settings-drawer"
       class="hidden w-full sm:w-[400px] border-l border-[#262629] bg-[#1B1B1D] flex flex-col shrink-0 z-30 absolute sm:static inset-y-0 right-0 shadow-2xl select-text">
       <div class="h-12 px-4 border-b border-[#262629] flex items-center justify-between shrink-0">
-        <h2 class="text-sm font-semibold text-white">系统设置</h2>
+        <h2 data-i18n="settings_title" class="text-sm font-semibold text-white">系统设置</h2>
         <button id="btn-close-settings" type="button"
           class="h-7 w-7 rounded-md hover:bg-[#2A2A2E] flex items-center justify-center text-[#A1A1AA] hover:text-white">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -350,10 +362,10 @@
 
       <!-- 4 Settings Tabs -->
       <div class="grid grid-cols-4 border-b border-[#262629] text-xs font-medium bg-[#18181A] shrink-0">
-        <button type="button" data-tab="billing" class="drawer-tab py-2.5 border-b-2 border-[#4B6BFD] text-white bg-[#1B1B1D]">模型与成本</button>
-        <button type="button" data-tab="weights" class="drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white">路由权重</button>
-        <button type="button" data-tab="memory" class="drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white">上下文状态</button>
-        <button type="button" data-tab="plugins" class="drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white">扩展插件</button>
+        <button type="button" data-tab="billing" data-i18n="tab_billing" class="drawer-tab py-2.5 border-b-2 border-[#4B6BFD] text-white bg-[#1B1B1D]">模型与成本</button>
+        <button type="button" data-tab="weights" data-i18n="tab_weights" class="drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white">路由权重</button>
+        <button type="button" data-tab="memory" data-i18n="tab_memory" class="drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white">上下文状态</button>
+        <button type="button" data-tab="plugins" data-i18n="tab_plugins" class="drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white">扩展插件</button>
       </div>
 
       <!-- Drawer Body -->
@@ -363,28 +375,28 @@
         <section id="panel-billing" class="drawer-panel space-y-4">
           <div class="border border-[#2C2C32] bg-[#202024] rounded-xl p-3.5 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="font-semibold text-white">当前会话成本统计</span>
-              <button id="btn-refresh-billing" type="button" class="text-[#8E8E93] hover:text-white underline">刷新</button>
+              <span data-i18n="cost_summary" class="font-semibold text-white">当前会话成本统计</span>
+              <button id="btn-refresh-billing" type="button" data-i18n="refresh" class="text-[#8E8E93] hover:text-white underline">刷新</button>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div class="p-2.5 rounded-lg bg-[#17171A] border border-[#2A2A30]">
-                <div class="text-[#8E8E93]">累计实际费用</div>
+                <div data-i18n="actual_cost" class="text-[#8E8E93]">累计实际费用</div>
                 <div id="stat-cost-cny" class="mt-1 text-base font-semibold text-white">¥0.0000</div>
                 <div id="stat-cost-usd" class="text-[11px] text-[#71717A]">$0.000000 · 0 tok</div>
               </div>
               <div class="p-2.5 rounded-lg bg-[#17171A] border border-[#2A2A30]">
-                <div class="text-[#8E8E93]">对比单主核估算</div>
+                <div data-i18n="vs_main" class="text-[#8E8E93]">对比单主核估算</div>
                 <div id="stat-saved-pct" class="mt-1 text-base font-semibold text-[#93B4FF]">0.0%</div>
                 <div id="stat-baseline-cny" class="text-[11px] text-[#71717A]">基准 ¥0.0000</div>
               </div>
             </div>
             <div class="flex items-center justify-between text-[#A1A1AA] pt-1">
-              <span>跳过主核次数（Eco 快车道）</span>
+              <span data-i18n="main_skipped">跳过主核次数（Eco 快车道）</span>
               <span id="stat-main-skipped" class="font-semibold text-white">0 次</span>
             </div>
             <div>
               <div class="flex items-center justify-between text-[#8E8E93] mb-1.5">
-                <span>各角色成本占比</span>
+                <span data-i18n="role_share">各角色成本占比</span>
                 <span id="stat-total-calls">0 次调用</span>
               </div>
               <div id="role-cost-bars" class="space-y-2">
@@ -397,29 +409,29 @@
           <div class="border border-[#2C2C32] bg-[#202024] rounded-xl p-3.5 space-y-3.5">
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <span class="font-semibold text-white">路由省钱倾向</span>
+                <span data-i18n="eco_profile_title" class="font-semibold text-white">路由省钱倾向</span>
                 <span id="eco-profile-status" class="text-[11px] text-[#93B4FF]"></span>
               </div>
               <div class="grid grid-cols-3 gap-1 bg-[#161619] border border-[#2C2C32] rounded-lg p-0.5">
-                <button type="button" data-eco-profile="extreme_save"
+                <button type="button" data-eco-profile="extreme_save" data-i18n="ep_extreme"
                   class="eco-profile-btn py-1.5 rounded-md text-[#A1A1AA] hover:text-white transition-colors">极省</button>
-                <button type="button" data-eco-profile="balanced"
+                <button type="button" data-eco-profile="balanced" data-i18n="ep_balanced"
                   class="eco-profile-btn py-1.5 rounded-md bg-[#4B6BFD] text-white font-medium transition-colors">均衡</button>
-                <button type="button" data-eco-profile="safe"
+                <button type="button" data-eco-profile="safe" data-i18n="ep_safe"
                   class="eco-profile-btn py-1.5 rounded-md text-[#A1A1AA] hover:text-white transition-colors">稳妥</button>
               </div>
-              <p class="text-[11px] text-[#71717A] mt-1">极省优先副核快车道；稳妥将编程/数理/长逻辑交由主核把关。</p>
+              <p data-i18n="eco_profile_hint" class="text-[11px] text-[#71717A] mt-1">极省优先副核快车道；稳妥将编程/数理/长逻辑交由主核把关。</p>
             </div>
 
             <div class="border-t border-[#2C2C32] pt-3 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="font-semibold text-white">本会话预算上限（¥）</span>
+                <span data-i18n="budget_title" class="font-semibold text-white">本会话预算上限（¥）</span>
                 <span id="budget-badge" class="text-[11px] text-[#8E8E93]">未设上限</span>
               </div>
               <div class="flex items-center gap-2">
-                <input id="budget-limit-input" type="number" step="0.01" min="0" placeholder="留空表示不限制，如 0.50"
+                <input id="budget-limit-input" type="number" step="0.01" min="0" data-i18n-placeholder="budget_placeholder" placeholder="留空表示不限制，如 0.50"
                   class="flex-1 px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-xs text-white" />
-                <button id="btn-save-budget" type="button"
+                <button id="btn-save-budget" type="button" data-i18n="save"
                   class="px-3 py-1.5 rounded-lg bg-[#4B6BFD] hover:bg-[#5B78FF] text-white font-medium shrink-0">保存</button>
               </div>
               <div id="budget-bar-wrap" class="hidden space-y-1">
@@ -433,32 +445,32 @@
 
           <div class="border border-[#2C2C32] bg-[#202024] rounded-xl p-3.5 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="font-semibold text-white">三核模型映射配置</span>
-              <button id="btn-open-key-modal-drawer" type="button" class="text-[#93B4FF] hover:underline">配置 API 密钥</button>
+              <span data-i18n="model_map_title" class="font-semibold text-white">三核模型映射配置</span>
+              <button id="btn-open-key-modal-drawer" type="button" data-i18n="cfg_api_keys" class="text-[#93B4FF] hover:underline">配置 API 密钥</button>
             </div>
-            <p class="text-[11px] text-[#8E8E93]">格式：<code>&lt;provider&gt;:&lt;model_name&gt;</code>，可从预设选择或输入自定义模型。</p>
+            <p data-i18n="model_map_hint" class="text-[11px] text-[#8E8E93]">格式：&lt;provider&gt;:&lt;model_name&gt;，可从预设选择或输入自定义模型。</p>
             <datalist id="model-presets"></datalist>
 
             <div class="space-y-2.5">
               <div>
-                <label class="block text-[#A1A1AA] mb-1">主核（main）</label>
-                <input id="cfg-main" list="model-presets" type="text"
+                <label data-i18n="core_main_label" class="block text-[#A1A1AA] mb-1">主核（main）</label>
+                <input id="cfg-main" list="model-presets" type="text" data-i18n-placeholder="model_auto_ph" placeholder="填入密钥后自动识别模型"
                   class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-xs text-white" />
               </div>
               <div>
-                <label class="block text-[#A1A1AA] mb-1">副核 A（sub_a）</label>
-                <input id="cfg-sub-a" list="model-presets" type="text"
+                <label data-i18n="core_sub_a_label" class="block text-[#A1A1AA] mb-1">副核 A（sub_a）</label>
+                <input id="cfg-sub-a" list="model-presets" type="text" data-i18n-placeholder="model_auto_ph" placeholder="填入密钥后自动识别模型"
                   class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-xs text-white" />
               </div>
               <div>
-                <label class="block text-[#A1A1AA] mb-1">副核 B（sub_b）</label>
-                <input id="cfg-sub-b" list="model-presets" type="text"
+                <label data-i18n="core_sub_b_label" class="block text-[#A1A1AA] mb-1">副核 B（sub_b）</label>
+                <input id="cfg-sub-b" list="model-presets" type="text" data-i18n-placeholder="model_auto_ph" placeholder="填入密钥后自动识别模型"
                   class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-xs text-white" />
               </div>
             </div>
             <div class="flex items-center justify-between pt-1">
               <span id="cfg-status" class="text-[11px] text-[#93B4FF]"></span>
-              <button id="btn-save-config" type="button"
+              <button id="btn-save-config" type="button" data-i18n="save_mapping"
                 class="px-3 py-1.5 rounded-lg bg-[#4B6BFD] hover:bg-[#5B78FF] text-white font-medium">保存映射</button>
             </div>
           </div>
@@ -467,17 +479,17 @@
         <!-- Tab 2: 路由权重 -->
         <section id="panel-weights" class="drawer-panel hidden space-y-4">
           <div class="flex items-center justify-between">
-            <span class="font-semibold text-white">分场景动态路由权重</span>
-            <button id="btn-refresh-weights" type="button" class="text-[#8E8E93] hover:text-white underline">刷新</button>
+            <span data-i18n="weights_title" class="font-semibold text-white">分场景动态路由权重</span>
+            <button id="btn-refresh-weights" type="button" data-i18n="refresh" class="text-[#8E8E93] hover:text-white underline">刷新</button>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-sc="logic_code" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#4B6BFD] bg-[#4B6BFD]/20 text-white font-medium">代码逻辑</button>
-            <button type="button" data-sc="fact_analysis" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]">事实分析</button>
-            <button type="button" data-sc="creative_copy" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]">创意写作</button>
-            <button type="button" data-sc="general" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]">通用问答</button>
+            <button type="button" data-sc="logic_code" data-i18n="sc_logic" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#4B6BFD] bg-[#4B6BFD]/20 text-white font-medium">代码逻辑</button>
+            <button type="button" data-sc="fact_analysis" data-i18n="sc_fact" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]">事实分析</button>
+            <button type="button" data-sc="creative_copy" data-i18n="sc_creative" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]">创意写作</button>
+            <button type="button" data-sc="general" data-i18n="sc_general" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]">通用问答</button>
           </div>
           <div id="weights-sliders" class="space-y-3"></div>
-          <p class="text-[11px] text-[#71717A] leading-5">
+          <p data-i18n="weights_hint" class="text-[11px] text-[#71717A] leading-5">
             滞回规则：副核权重低于 30 进入休眠（Deep 模式跳过调用并记录节省）；权重回升至 40 以上、切换场景或冷却结束自动唤醒。勾选「锁定」后 EMA 更新将跳过该核。
           </p>
         </section>
@@ -485,16 +497,16 @@
         <!-- Tab 3: 上下文状态 -->
         <section id="panel-memory" class="drawer-panel hidden space-y-3">
           <div class="flex items-center justify-between">
-            <span class="font-semibold text-white">6 栏结构化热记忆（JSON）</span>
+            <span data-i18n="memory_title" class="font-semibold text-white">6 栏结构化热记忆（JSON）</span>
             <div class="flex items-center gap-2">
-              <button id="btn-refresh-memory" type="button" class="text-[#8E8E93] hover:text-white underline">刷新</button>
-              <button id="btn-save-memory" type="button" class="px-2.5 py-1 rounded-md bg-[#4B6BFD] text-white hover:bg-[#5B78FF]">保存</button>
+              <button id="btn-refresh-memory" type="button" data-i18n="refresh" class="text-[#8E8E93] hover:text-white underline">刷新</button>
+              <button id="btn-save-memory" type="button" data-i18n="save" class="px-2.5 py-1 rounded-md bg-[#4B6BFD] text-white hover:bg-[#5B78FF]">保存</button>
             </div>
           </div>
           <!-- 6-Field Read-Only Lock Toggles -->
           <div class="p-2.5 rounded-xl bg-[#202024] border border-[#2C2C32] space-y-2">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="text-[#A1A1AA] font-medium">栏位只读锁（防止后台自动更新误改）</span>
+              <span data-i18n="memory_locks_title" class="text-[#A1A1AA] font-medium">栏位只读锁（防止后台自动更新误改）</span>
               <span id="memory-lock-status" class="text-[#93B4FF]"></span>
             </div>
             <div id="memory-lock-toggles" class="flex flex-wrap gap-1.5"></div>
@@ -507,33 +519,33 @@
         <!-- Tab 4: 扩展插件 -->
         <section id="panel-plugins" class="drawer-panel hidden space-y-4">
           <div class="flex items-center justify-between">
-            <span class="font-semibold text-white">已安装声明式插件</span>
+            <span data-i18n="plugins_title" class="font-semibold text-white">已安装声明式插件</span>
             <label class="cursor-pointer text-[#93B4FF] hover:underline">
-              导入 JSON
+              <span data-i18n="import_json">导入 JSON</span>
               <input id="plugin-json-file" type="file" accept=".json,application/json" class="hidden" />
             </label>
           </div>
           <div id="plugins-list" class="space-y-2"></div>
 
           <div class="border-t border-[#2C2C32] pt-3 space-y-2.5">
-            <div class="font-semibold text-white">新增声明式插件</div>
-            <input id="pl-name" type="text" placeholder="插件名称（如：英语四六级批改）"
+            <div data-i18n="add_plugin_title" class="font-semibold text-white">新增声明式插件</div>
+            <input id="pl-name" type="text" data-i18n-placeholder="pl_name_ph" placeholder="插件名称（如：英语四六级批改）"
               class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white" />
             <div class="grid grid-cols-2 gap-2">
-              <input id="pl-cmd" type="text" placeholder="命令（如：/cet-check）"
+              <input id="pl-cmd" type="text" data-i18n-placeholder="pl_cmd_ph" placeholder="命令（如：/cet-check）"
                 class="px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-white" />
               <select id="pl-mode" class="px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white">
-                <option value="eco">默认 Eco 模式</option>
-                <option value="deep">默认 Deep 模式</option>
+                <option value="eco" data-i18n="pl_mode_eco">默认 Eco 模式</option>
+                <option value="deep" data-i18n="pl_mode_deep">默认 Deep 模式</option>
               </select>
             </div>
-            <input id="pl-desc" type="text" placeholder="简短功能描述"
+            <input id="pl-desc" type="text" data-i18n-placeholder="pl_desc_ph" placeholder="简短功能描述"
               class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white" />
-            <textarea id="pl-prompt" rows="3" placeholder="系统提示词（严禁包含可执行脚本）"
+            <textarea id="pl-prompt" rows="3" data-i18n-placeholder="pl_prompt_ph" placeholder="系统提示词（严禁包含可执行脚本）"
               class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white"></textarea>
             <div class="flex items-center justify-between">
               <span id="pl-status" class="text-[11px] text-[#93B4FF]"></span>
-              <button id="btn-add-plugin" type="button"
+              <button id="btn-add-plugin" type="button" data-i18n="add_plugin_btn"
                 class="px-3 py-1.5 rounded-lg bg-[#4B6BFD] hover:bg-[#5B78FF] text-white font-medium">添加插件</button>
             </div>
           </div>
@@ -547,8 +559,8 @@
     <div class="w-full max-w-2xl rounded-2xl bg-[#1E1E22] border border-[#323238] shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#2C2C32] flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-semibold text-white">三核 API 密钥配置</h3>
-          <p class="text-[11px] text-[#8E8E93] mt-0.5">分别填写主核、副核 A、副核 B 的模型与 API 密钥，保存后立即生效并持久化到本地 .env</p>
+          <h3 data-i18n="key_modal_title" class="text-sm font-semibold text-white">三核 API 密钥配置</h3>
+          <p data-i18n="key_modal_sub" class="text-[11px] text-[#8E8E93] mt-0.5">分别填写主核、副核 A、副核 B 的模型与 API 密钥，保存后立即生效并持久化到本地 .env</p>
         </div>
         <button id="btn-close-key-modal" type="button" class="text-[#8E8E93] hover:text-white">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -562,17 +574,17 @@
         <!-- Row 1: 主核 (main) -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-[#17171B] border border-[#2C2C32]">
           <div class="sm:col-span-3 flex items-center justify-between sm:block">
-            <div class="font-semibold text-white">主核 <span class="text-[10px] font-mono text-[#8E8E93]">main</span></div>
+            <div class="font-semibold text-white"><span data-i18n="core_main">主核</span> <span class="text-[10px] font-mono text-[#8E8E93]">main</span></div>
             <div id="status-key-main" class="text-[11px] font-mono text-amber-400 mt-0.5">未配置</div>
           </div>
           <div class="sm:col-span-4">
-            <input id="modal-model-main" list="model-presets" type="text" placeholder="模型，如 deepseek:deepseek-reasoner"
+            <input id="modal-model-main" list="model-presets" type="text" data-i18n-placeholder="model_auto_ph" placeholder="填入密钥后自动识别模型"
               class="w-full px-2.5 py-2 bg-[#121215] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white font-mono text-[11px]" />
           </div>
           <div class="sm:col-span-5 relative">
-            <input id="modal-key-main" type="password" placeholder="输入主核 API Key (sk-...)"
+            <input id="modal-key-main" type="password" data-i18n-placeholder="key_main_ph" placeholder="输入主核 API Key (sk-...)"
               class="w-full pl-2.5 pr-12 py-2 bg-[#121215] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white font-mono text-[11px]" />
-            <button type="button" data-toggle-key="modal-key-main"
+            <button type="button" data-toggle-key="modal-key-main" data-i18n="show_key"
               class="btn-toggle-vis absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#8E8E93] hover:text-white">显示</button>
           </div>
         </div>
@@ -580,17 +592,17 @@
         <!-- Row 2: 副核 A (sub_a) -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-[#17171B] border border-[#2C2C32]">
           <div class="sm:col-span-3 flex items-center justify-between sm:block">
-            <div class="font-semibold text-white">副核 A <span class="text-[10px] font-mono text-[#8E8E93]">sub_a</span></div>
+            <div class="font-semibold text-white"><span data-i18n="core_sub_a">副核 A</span> <span class="text-[10px] font-mono text-[#8E8E93]">sub_a</span></div>
             <div id="status-key-sub_a" class="text-[11px] font-mono text-amber-400 mt-0.5">未配置</div>
           </div>
           <div class="sm:col-span-4">
-            <input id="modal-model-sub_a" list="model-presets" type="text" placeholder="模型，如 deepseek:deepseek-chat"
+            <input id="modal-model-sub_a" list="model-presets" type="text" data-i18n-placeholder="model_auto_ph" placeholder="填入密钥后自动识别模型"
               class="w-full px-2.5 py-2 bg-[#121215] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white font-mono text-[11px]" />
           </div>
           <div class="sm:col-span-5 relative">
-            <input id="modal-key-sub_a" type="password" placeholder="输入副核 A API Key (sk-...)"
+            <input id="modal-key-sub_a" type="password" data-i18n-placeholder="key_sub_a_ph" placeholder="输入副核 A API Key (sk-...)"
               class="w-full pl-2.5 pr-12 py-2 bg-[#121215] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white font-mono text-[11px]" />
-            <button type="button" data-toggle-key="modal-key-sub_a"
+            <button type="button" data-toggle-key="modal-key-sub_a" data-i18n="show_key"
               class="btn-toggle-vis absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#8E8E93] hover:text-white">显示</button>
           </div>
         </div>
@@ -598,33 +610,37 @@
         <!-- Row 3: 副核 B (sub_b) -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-[#17171B] border border-[#2C2C32]">
           <div class="sm:col-span-3 flex items-center justify-between sm:block">
-            <div class="font-semibold text-white">副核 B <span class="text-[10px] font-mono text-[#8E8E93]">sub_b</span></div>
+            <div class="font-semibold text-white"><span data-i18n="core_sub_b">副核 B</span> <span class="text-[10px] font-mono text-[#8E8E93]">sub_b</span></div>
             <div id="status-key-sub_b" class="text-[11px] font-mono text-amber-400 mt-0.5">未配置</div>
           </div>
           <div class="sm:col-span-4">
-            <input id="modal-model-sub_b" list="model-presets" type="text" placeholder="模型，如 qwen:qwen-turbo"
+            <input id="modal-model-sub_b" list="model-presets" type="text" data-i18n-placeholder="model_auto_ph" placeholder="填入密钥后自动识别模型"
               class="w-full px-2.5 py-2 bg-[#121215] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white font-mono text-[11px]" />
           </div>
           <div class="sm:col-span-5 relative">
-            <input id="modal-key-sub_b" type="password" placeholder="输入副核 B API Key (sk-...)"
+            <input id="modal-key-sub_b" type="password" data-i18n-placeholder="key_sub_b_ph" placeholder="输入副核 B API Key (sk-...)"
               class="w-full pl-2.5 pr-12 py-2 bg-[#121215] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white font-mono text-[11px]" />
-            <button type="button" data-toggle-key="modal-key-sub_b"
+            <button type="button" data-toggle-key="modal-key-sub_b" data-i18n="show_key"
               class="btn-toggle-vis absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#8E8E93] hover:text-white">显示</button>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button id="btn-copy-main-key" type="button" class="text-[11px] text-[#93B4FF] hover:underline">
+          <button id="btn-copy-main-key" type="button" data-i18n="copy_main_key" class="text-[11px] text-[#93B4FF] hover:underline">
             将主核密钥一键复制到副核 A / 副核 B
           </button>
           <span id="modal-key-msg" class="text-[11px] text-[#93B4FF]"></span>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-1 border-t border-[#2C2C32]">
-          <button id="btn-cancel-key-modal" type="button"
-            class="px-3.5 py-2 rounded-lg border border-[#34343B] text-[#A1A1AA] hover:text-white">取消</button>
-          <button id="btn-save-api-key" type="button"
-            class="px-4 py-2 rounded-lg bg-[#4B6BFD] hover:bg-[#5B78FF] text-white font-medium">保存并启用</button>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#2C2C32]">
+          <button id="btn-clear-api-keys" type="button" data-i18n="clear_keys"
+            class="px-3 py-2 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs">清空全部密钥</button>
+          <div class="flex items-center gap-2">
+            <button id="btn-cancel-key-modal" type="button" data-i18n="cancel"
+              class="px-3.5 py-2 rounded-lg border border-[#34343B] text-[#A1A1AA] hover:text-white">取消</button>
+            <button id="btn-save-api-key" type="button" data-i18n="save_enable"
+              class="px-4 py-2 rounded-lg bg-[#4B6BFD] hover:bg-[#5B78FF] text-white font-medium">保存并启用</button>
+          </div>
         </div>
       </div>
     </div>
@@ -647,12 +663,334 @@
     })();
 
     // =========================================================================
+    // Internationalization (Chinese / English Live Switcher)
+    // =========================================================================
+    const I18N = {
+      zh: {
+        page_title: "Tri-Code · 异构多智能体协同助学系统",
+        new_chat: "新会话",
+        nav_plugins: "插件",
+        nav_weights: "路由权重",
+        nav_memory: "上下文状态",
+        nav_billing: "模型与成本",
+        workspace: "工作区",
+        default_workspace: "默认工作区",
+        hero_badge: "异构协同",
+        mode_eco: "Eco 模式",
+        mode_deep: "Deep 模式",
+        mem_label: "记忆",
+        mem_auto: "自动",
+        mem_force: "强制记录",
+        mem_off: "跳过记录",
+        refine_badge: "口语提纯",
+        refine_btn: "口语提纯",
+        refine_toggle_label: "口语提纯",
+        thinking_fmt: (s) => `思考 ${s}s`,
+        total_time_fmt: (s) => `总计 ${s}s`,
+        efficiency_fmt: (tps, tok) => `${tps} tok/s · ${tok} tok`,
+        ac_header: "可用声明式插件（输入 / 过滤）",
+        input_placeholder: "描述你想要学习或解决的问题，/ 调用声明式插件...",
+        settings_title: "系统设置",
+        tab_billing: "模型与成本",
+        tab_weights: "路由权重",
+        tab_memory: "上下文状态",
+        tab_plugins: "扩展插件",
+        cost_summary: "当前会话成本统计",
+        refresh: "刷新",
+        actual_cost: "累计实际费用",
+        vs_main: "对比单主核估算",
+        main_skipped: "跳过主核次数（Eco 快车道）",
+        role_share: "各角色成本占比",
+        no_calls: "暂无调用记录",
+        eco_profile_title: "路由省钱倾向",
+        ep_extreme: "极省",
+        ep_balanced: "均衡",
+        ep_safe: "稳妥",
+        eco_profile_hint: "极省优先副核快车道；稳妥将编程/数理/长逻辑交由主核把关。",
+        budget_title: "本会话预算上限（¥）",
+        budget_placeholder: "留空表示不限制，如 0.50",
+        save: "保存",
+        model_map_title: "三核模型映射配置",
+        cfg_api_keys: "配置 API 密钥",
+        model_map_hint: "格式：<provider>:<model_name>，可从预设选择或输入自定义模型。",
+        core_main_label: "主核（main）",
+        core_sub_a_label: "副核 A（sub_a）",
+        core_sub_b_label: "副核 B（sub_b）",
+        save_mapping: "保存映射",
+        weights_title: "分场景动态路由权重",
+        sc_logic: "代码逻辑",
+        sc_fact: "事实分析",
+        sc_creative: "创意写作",
+        sc_general: "通用问答",
+        weights_hint: "滞回规则：副核权重低于 30 进入休眠（Deep 模式跳过调用并记录节省）；权重回升至 40 以上、切换场景或冷却结束自动唤醒。勾选「锁定」后 EMA 更新将跳过该核。",
+        memory_title: "6 栏结构化热记忆（JSON）",
+        memory_locks_title: "栏位只读锁（防止后台自动更新误改）",
+        plugins_title: "已安装声明式插件",
+        import_json: "导入 JSON",
+        add_plugin_title: "新增声明式插件",
+        pl_name_ph: "插件名称（如：英语四六级批改）",
+        pl_cmd_ph: "命令（如：/cet-check）",
+        pl_mode_eco: "默认 Eco 模式",
+        pl_mode_deep: "默认 Deep 模式",
+        pl_desc_ph: "简短功能描述",
+        pl_prompt_ph: "系统提示词（严禁包含可执行脚本）",
+        add_plugin_btn: "添加插件",
+        key_modal_title: "三核 API 密钥配置",
+        key_modal_sub: "分别填写主核、副核 A、副核 B 的模型与 API 密钥，保存后立即生效并持久化到本地 .env",
+        core_main: "主核",
+        core_sub_a: "副核 A",
+        core_sub_b: "副核 B",
+        key_main_ph: "输入主核 API Key (sk-...)",
+        key_sub_a_ph: "输入副核 A API Key (sk-...)",
+        key_sub_b_ph: "输入副核 B API Key (sk-...)",
+        model_auto_ph: "填入密钥后自动识别模型",
+        model_not_set: "未配置模型",
+        show_key: "显示",
+        hide_key: "隐藏",
+        copy_main_key: "将主核密钥一键复制到副核 A / 副核 B",
+        clear_keys: "清空全部密钥",
+        key_from_env: "来自 .env",
+        key_env_inline: "已从本地 .env 读取（点击管理/清空）",
+        cancel: "取消",
+        save_enable: "保存并启用",
+        key_ready_all: "三核 API 已就绪 (3/3)",
+        key_ready_top: "API 已就绪",
+        key_not_set: "未配置",
+        key_set_prefix: "已配置",
+        key_configure_sidebar: "配置三核 API 密钥",
+        key_configure_top: "配置 API 密钥",
+        key_configure_inline: "未配置 API 密钥（点击输入）",
+        refined_card_title: "改写后的专业表达",
+        refined_pending: "正在提纯...",
+        refined_pending_body: "前置路由正在解析意图与术语...",
+        user_original_label: "用户原话",
+        status_connecting: "正在连接三核编排器...",
+        badge_ctx_updated: "已更新上下文",
+        badge_ctx_skipped: "跳过记录",
+        badge_auto_upgrade: "自检升级主核",
+        badge_budget_locked: "预算上限 · 已锁定 Eco",
+        badge_budget_warn: "预算预警 ≥80%",
+        badge_scenario: "场景",
+        turn_fmt: (n) => `第 ${n} 轮`,
+        times_fmt: (n) => `${n} 次`,
+        calls_fmt: (n) => `${n} 次调用`,
+        saved_fmt: (p) => (p >= 0 ? `节省 ${Math.abs(p).toFixed(1)}%` : `额外投入 ${Math.abs(p).toFixed(1)}%`),
+        baseline_fmt: (v) => `单主核基准 ¥${Number(v || 0).toFixed(4)}`,
+        budget_none: "未设上限",
+        budget_over_badge: "已超支 · 锁定 Eco",
+        budget_over_text: (pct, lim) => `已消耗 ${pct.toFixed(1)}%（上限 ¥${Number(lim).toFixed(2)}），已强制锁定 Eco 模式`,
+        budget_warn_badge: (pct) => `预警 ${pct.toFixed(1)}%`,
+        budget_warn_text: (pct, lim) => `已消耗 ${pct.toFixed(1)}%（上限 ¥${Number(lim).toFixed(2)}），接近预算上限`,
+        budget_ok_badge: (pct) => `已用 ${pct.toFixed(1)}%`,
+        budget_ok_text: (lim) => `预算上限 ¥${Number(lim).toFixed(2)}（正常）`,
+        core_sleeping: "休眠",
+        core_active: "激活",
+        core_lock: "锁定",
+        delete_btn: "删除",
+        no_plugins: "暂无插件",
+        synced: "已同步",
+        saved: "已保存",
+        save_failed: "保存失败",
+        routes: {
+          fast_path_sub_a: "Eco 快车道",
+          skeleton_fill: "主核骨架 + 副核扩写",
+          main_fallback: "主核保底",
+          auto_upgrade_main: "自检升级主核",
+          deep_parallel: "Deep 并发会诊",
+        },
+        cores: { main: "主核 (main)", sub_a: "副核 A (sub_a)", sub_b: "副核 B (sub_b)" },
+        roles: { preprocess: "前置路由", main: "主核", sub_a: "副核 A", sub_b: "副核 B", historian: "记忆整理" },
+        refTypes: {
+          pronoun_resolution: "指代消解",
+          error_clarification: "报错澄清",
+          term_standardization: "术语规范",
+          constraint_completion: "约束补全",
+          turn_recall: "跨轮回溯",
+          none: "原样放行",
+        },
+        chips: [
+          {
+            label: "/cpp-debug C++ 指针段错误排查",
+            prompt: "/cpp-debug 请帮我排查这段 C++ 链表反转代码为何出现段错误：while(cur->next != nullptr) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }",
+          },
+          {
+            label: "/math-step 线性代数定理推导",
+            prompt: "/math-step 请分步证明：实对称矩阵对应于不同特征值的特征向量必正交。",
+          },
+          {
+            label: "/paper-polish 学术论文润色",
+            prompt: "/paper-polish 本文提出了一种多核异构路由方法，能省钱，效果也不错，实验证明在大学助学场景里很好用。",
+          },
+        ],
+      },
+      en: {
+        page_title: "Tri-Code · Heterogeneous Multi-Agent Study System",
+        new_chat: "New Chat",
+        nav_plugins: "Plugins",
+        nav_weights: "Weights",
+        nav_memory: "Context",
+        nav_billing: "Models & Cost",
+        workspace: "Workspace",
+        default_workspace: "Default Workspace",
+        hero_badge: "Tri-Core",
+        mode_eco: "Eco Mode",
+        mode_deep: "Deep Mode",
+        mem_label: "Memory",
+        mem_auto: "Auto",
+        mem_force: "Force",
+        mem_off: "Skip",
+        refine_badge: "Prompt Refine",
+        refine_btn: "Refine",
+        refine_toggle_label: "Prompt Refine",
+        thinking_fmt: (s) => `Thought ${s}s`,
+        total_time_fmt: (s) => `Total ${s}s`,
+        efficiency_fmt: (tps, tok) => `${tps} tok/s · ${tok} tok`,
+        ac_header: "Declarative Plugins (type / to filter)",
+        input_placeholder: "Describe what you want to learn or solve, type / for plugins...",
+        settings_title: "System Settings",
+        tab_billing: "Cost & Models",
+        tab_weights: "Weights",
+        tab_memory: "Context",
+        tab_plugins: "Plugins",
+        cost_summary: "Session Cost Summary",
+        refresh: "Refresh",
+        actual_cost: "Actual Cost",
+        vs_main: "vs Single-Main",
+        main_skipped: "Main Skipped (Eco Fast Path)",
+        role_share: "Cost Share by Role",
+        no_calls: "No API calls yet",
+        eco_profile_title: "Cost-Saving Profile",
+        ep_extreme: "Extreme",
+        ep_balanced: "Balanced",
+        ep_safe: "Safe",
+        eco_profile_hint: "Extreme favors fast-path sub-core; Safe routes coding/math/long logic to main.",
+        budget_title: "Session Budget Limit (¥)",
+        budget_placeholder: "Leave blank for unlimited, e.g. 0.50",
+        save: "Save",
+        model_map_title: "Tri-Core Model Mapping",
+        cfg_api_keys: "API Keys",
+        model_map_hint: "Format: <provider>:<model_name>. Pick a preset or type any custom model.",
+        core_main_label: "Main Core (main)",
+        core_sub_a_label: "Sub-Core A (sub_a)",
+        core_sub_b_label: "Sub-Core B (sub_b)",
+        save_mapping: "Save Mapping",
+        weights_title: "Dynamic Routing Weights",
+        sc_logic: "Logic & Code",
+        sc_fact: "Fact Analysis",
+        sc_creative: "Creative Copy",
+        sc_general: "General Q&A",
+        weights_hint: "Hysteresis: sub-cores below 30 sleep (skipped in Deep mode to save cost); wake at >= 40, on scenario switch, or after cooldown. Check Lock to freeze EMA updates.",
+        memory_title: "6-Section Hot Memory (JSON)",
+        memory_locks_title: "Field Read-Only Locks (Prevent AI Overwrite)",
+        plugins_title: "Installed Declarative Plugins",
+        import_json: "Import JSON",
+        add_plugin_title: "Add Declarative Plugin",
+        pl_name_ph: "Plugin name (e.g. Essay Reviewer)",
+        pl_cmd_ph: "Command (e.g. /essay-check)",
+        pl_mode_eco: "Default Eco Mode",
+        pl_mode_deep: "Default Deep Mode",
+        pl_desc_ph: "Short description",
+        pl_prompt_ph: "System prompt (declarative only, no executable code)",
+        add_plugin_btn: "Add Plugin",
+        key_modal_title: "Tri-Core API Keys",
+        key_modal_sub: "Configure model and API key for Main, Sub-A, and Sub-B independently. Saved to local .env immediately.",
+        core_main: "Main",
+        core_sub_a: "Sub-A",
+        core_sub_b: "Sub-B",
+        key_main_ph: "Enter Main Core API Key (sk-...)",
+        key_sub_a_ph: "Enter Sub-Core A API Key (sk-...)",
+        key_sub_b_ph: "Enter Sub-Core B API Key (sk-...)",
+        model_auto_ph: "Auto-detected from API key",
+        model_not_set: "No Model Set",
+        show_key: "Show",
+        hide_key: "Hide",
+        copy_main_key: "Copy Main key to Sub-A & Sub-B",
+        clear_keys: "Clear All Keys",
+        key_from_env: "From .env",
+        key_env_inline: "Loaded from local .env (click to manage/clear)",
+        cancel: "Cancel",
+        save_enable: "Save & Enable",
+        key_ready_all: "3-Core API Ready (3/3)",
+        key_ready_top: "API Ready",
+        key_not_set: "Not Set",
+        key_set_prefix: "Set",
+        key_configure_sidebar: "Configure 3-Core Keys",
+        key_configure_top: "API Keys",
+        key_configure_inline: "API Keys not set (click to configure)",
+        refined_card_title: "Refined Professional Prompt",
+        refined_pending: "Refining...",
+        refined_pending_body: "Preprocessor is clarifying intent and terminology...",
+        user_original_label: "Original Input",
+        status_connecting: "Connecting to Tri-Core orchestrator...",
+        badge_ctx_updated: "Context Updated",
+        badge_ctx_skipped: "Skipped",
+        badge_auto_upgrade: "Auto-Upgraded to Main",
+        badge_budget_locked: "Budget Limit · Eco Locked",
+        badge_budget_warn: "Budget Warning ≥80%",
+        badge_scenario: "Scenario",
+        turn_fmt: (n) => `Turn ${n}`,
+        times_fmt: (n) => `${n}x`,
+        calls_fmt: (n) => `${n} calls`,
+        saved_fmt: (p) => (p >= 0 ? `Saved ${Math.abs(p).toFixed(1)}%` : `Extra ${Math.abs(p).toFixed(1)}%`),
+        baseline_fmt: (v) => `Single-Main ¥${Number(v || 0).toFixed(4)}`,
+        budget_none: "No Limit",
+        budget_over_badge: "Exceeded · Eco Locked",
+        budget_over_text: (pct, lim) => `${pct.toFixed(1)}% used (limit ¥${Number(lim).toFixed(2)}). Deep mode locked to Eco.`,
+        budget_warn_badge: (pct) => `Warn ${pct.toFixed(1)}%`,
+        budget_warn_text: (pct, lim) => `${pct.toFixed(1)}% used (limit ¥${Number(lim).toFixed(2)}), approaching budget limit.`,
+        budget_ok_badge: (pct) => `${pct.toFixed(1)}% used`,
+        budget_ok_text: (lim) => `Budget limit ¥${Number(lim).toFixed(2)} (OK)`,
+        core_sleeping: "Sleeping",
+        core_active: "Active",
+        core_lock: "Lock",
+        delete_btn: "Delete",
+        no_plugins: "No plugins",
+        synced: "Synced",
+        saved: "Saved",
+        save_failed: "Save failed",
+        routes: {
+          fast_path_sub_a: "Eco Fast Path",
+          skeleton_fill: "Main Skeleton + Sub-A",
+          main_fallback: "Main Fallback",
+          auto_upgrade_main: "Auto-Upgraded to Main",
+          deep_parallel: "Deep Parallel",
+        },
+        cores: { main: "Main (main)", sub_a: "Sub-A (sub_a)", sub_b: "Sub-B (sub_b)" },
+        roles: { preprocess: "Preprocess", main: "Main", sub_a: "Sub-A", sub_b: "Sub-B", historian: "Historian" },
+        refTypes: {
+          pronoun_resolution: "Pronoun Resolution",
+          error_clarification: "Error Clarification",
+          term_standardization: "Term Standardization",
+          constraint_completion: "Constraint Completion",
+          turn_recall: "Turn Recall",
+          none: "Pass-Through",
+        },
+        chips: [
+          {
+            label: "/cpp-debug C++ Pointer Segfault",
+            prompt: "/cpp-debug Why does this C++ linked-list reversal segfault? while(cur->next != nullptr) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }",
+          },
+          {
+            label: "/math-step Linear Algebra Proof",
+            prompt: "/math-step Prove step-by-step that eigenvectors of a real symmetric matrix corresponding to distinct eigenvalues are orthogonal.",
+          },
+          {
+            label: "/paper-polish Academic Polish",
+            prompt: "/paper-polish We made a multi-core routing thing that saves money and works great for university students.",
+          },
+        ],
+      },
+    };
+
+    // =========================================================================
     // App State
     // =========================================================================
     const state = {
+      lang: localStorage.getItem("tricore_lang") || "zh",
       sessionId: localStorage.getItem("tricore_session_id") || createSessionId(),
       mode: "eco",
       memoryPolicy: "auto",
+      enableRefine: localStorage.getItem("tricore_enable_refine") === "true",
       ecoProfile: "balanced",
       lockedMemoryKeys: [],
       streaming: false,
@@ -664,19 +1002,53 @@
       hasMessages: false,
     };
 
+    function t(key) {
+      const dict = I18N[state.lang] || I18N.zh;
+      return dict[key] !== undefined ? dict[key] : I18N.zh[key];
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang === "en" ? "en" : "zh";
+      localStorage.setItem("tricore_lang", state.lang);
+      document.documentElement.lang = state.lang === "en" ? "en" : "zh-CN";
+      document.title = t("page_title");
+      document.getElementById("btn-lang-toggle").textContent = state.lang === "en" ? "中文" : "EN";
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const val = t(el.dataset.i18n);
+        if (typeof val === "string") el.textContent = val;
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const val = t(el.dataset.i18nPlaceholder);
+        if (typeof val === "string") el.placeholder = val;
+      });
+
+      // Update quick-test chips
+      const chips = t("chips");
+      document.querySelectorAll(".quick-chip").forEach((chip, idx) => {
+        if (chips[idx]) {
+          chip.textContent = chips[idx].label;
+          chip.dataset.prompt = chips[idx].prompt;
+        }
+      });
+
+      // Re-render dynamic widgets in the newly selected language
+      renderKeyStatusUI();
+      loadSessionsList();
+      loadBilling();
+      renderWeightSliders();
+      loadPlugins();
+    }
+
+    document.getElementById("btn-lang-toggle").addEventListener("click", () => {
+      applyLanguage(state.lang === "zh" ? "en" : "zh");
+    });
+
     function createSessionId() {
       const id = "s-" + Math.random().toString(36).slice(2, 10);
       localStorage.setItem("tricore_session_id", id);
       return id;
     }
-
-    const ROUTE_LABELS = {
-      fast_path_sub_a: "Eco 快车道",
-      skeleton_fill: "主核骨架 + 副核扩写",
-      main_fallback: "主核保底",
-      auto_upgrade_main: "自检升级主核",
-      deep_parallel: "Deep 并发会诊",
-    };
 
     const MEMORY_LOCK_FIELDS = [
       { key: "meta", label: "meta" },
@@ -686,37 +1058,6 @@
       { key: "open_loops", label: "open_loops" },
       { key: "timeline_index", label: "timeline_index" },
     ];
-
-    const CORE_LABELS = {
-      main: "主核 (main)",
-      sub_a: "副核 A (sub_a)",
-      sub_b: "副核 B (sub_b)",
-    };
-
-    const ROLE_LABELS = {
-      preprocess: "前置路由",
-      main: "主核",
-      sub_a: "副核 A",
-      sub_b: "副核 B",
-      historian: "记忆整理",
-    };
-
-    const REFINEMENT_TYPE_LABELS = {
-      pronoun_resolution: "指代消解",
-      error_clarification: "报错澄清",
-      term_standardization: "术语规范",
-      constraint_completion: "约束补全",
-      turn_recall: "跨轮回溯",
-      none: "原样放行",
-    };
-
-    const PROVIDER_NAMES = {
-      deepseek: "DeepSeek",
-      openai: "OpenAI",
-      qwen: "通义千问",
-      kimi: "Kimi",
-      gemini: "Gemini",
-    };
 
     // =========================================================================
     // Safe Markdown Renderer
@@ -806,52 +1147,83 @@
     // =========================================================================
     // API Key Configuration Modal (3 Rows: Main / Sub A / Sub B)
     // =========================================================================
-    async function loadKeyStatus() {
-      const resp = await fetch(`/api/keys?session_id=${encodeURIComponent(state.sessionId)}`);
-      if (!resp.ok) return;
-      state.keyStatus = await resp.json();
+    function updateActiveModelPill() {
+      const labelEl = document.getElementById("active-model-label");
+      if (!labelEl) return;
+      const cores = state.keyStatus.cores || {};
+      const mainConfigured = Boolean(cores.main && cores.main.configured);
+      const anyConfigured = Boolean(state.keyStatus.any_configured);
+      if (!anyConfigured) {
+        labelEl.textContent = t("model_not_set");
+        return;
+      }
+      const activeModel = mainConfigured
+        ? (cores.main.model || "")
+        : ((cores.sub_a && cores.sub_a.configured && cores.sub_a.model) ||
+           (cores.sub_b && cores.sub_b.configured && cores.sub_b.model) || "");
+      labelEl.textContent = activeModel ? activeModel.split(":").pop() : t("model_not_set");
+    }
 
+    function renderKeyStatusUI() {
       const count = Number(state.keyStatus.configured_count || 0);
       const allReady = Boolean(state.keyStatus.all_configured);
-      const dotClass = allReady ? "bg-emerald-400" : count > 0 ? "bg-sky-400" : "bg-amber-400";
+      const cores = state.keyStatus.cores || {};
+      const hasDirectCoreKey = ["main", "sub_a", "sub_b"].some((c) => cores[c] && cores[c].source === "core");
+      const hasEnvOnly = count > 0 && !hasDirectCoreKey;
+      const dotClass = allReady ? (hasEnvOnly ? "bg-sky-400" : "bg-emerald-400") : count > 0 ? "bg-sky-400" : "bg-amber-400";
 
       document.getElementById("sidebar-key-dot").className = `w-2 h-2 rounded-full ${dotClass} shrink-0`;
       document.getElementById("top-key-dot").className = `w-1.5 h-1.5 rounded-full ${dotClass}`;
 
-      if (allReady) {
-        document.getElementById("sidebar-key-label").textContent = "三核 API 已就绪 (3/3)";
-        document.getElementById("top-key-text").textContent = "API 已就绪";
-        document.getElementById("inline-key-status").textContent = "三核 API 已就绪 (3/3)";
+      if (hasEnvOnly) {
+        document.getElementById("sidebar-key-label").textContent = `${t("key_from_env")} (${count}/3)`;
+        document.getElementById("top-key-text").textContent = `${t("key_from_env")}`;
+        document.getElementById("inline-key-status").textContent = t("key_env_inline");
+      } else if (allReady) {
+        document.getElementById("sidebar-key-label").textContent = t("key_ready_all");
+        document.getElementById("top-key-text").textContent = t("key_ready_top");
+        document.getElementById("inline-key-status").textContent = t("key_ready_all");
       } else if (count > 0) {
-        document.getElementById("sidebar-key-label").textContent = `已配置 ${count}/3 核心密钥`;
+        document.getElementById("sidebar-key-label").textContent = state.lang === "en" ? `${count}/3 Core Keys Set` : `已配置 ${count}/3 核心密钥`;
         document.getElementById("top-key-text").textContent = `API (${count}/3)`;
-        document.getElementById("inline-key-status").textContent = `已配置 ${count}/3 核心（点击补充）`;
+        document.getElementById("inline-key-status").textContent = state.lang === "en" ? `${count}/3 cores set (click to edit)` : `已配置 ${count}/3 核心（点击补充）`;
       } else {
-        document.getElementById("sidebar-key-label").textContent = "配置三核 API 密钥";
-        document.getElementById("top-key-text").textContent = "配置 API 密钥";
-        document.getElementById("inline-key-status").textContent = "未配置 API 密钥（点击输入）";
+        document.getElementById("sidebar-key-label").textContent = t("key_configure_sidebar");
+        document.getElementById("top-key-text").textContent = t("key_configure_top");
+        document.getElementById("inline-key-status").textContent = t("key_configure_inline");
       }
-
+      updateActiveModelPill();
       syncKeyModalFields();
+    }
+
+    async function loadKeyStatus() {
+      const resp = await fetch(`/api/keys?session_id=${encodeURIComponent(state.sessionId)}`);
+      if (!resp.ok) return;
+      state.keyStatus = await resp.json();
+      renderKeyStatusUI();
     }
 
     function syncKeyModalFields() {
       const cores = state.keyStatus.cores || {};
+      const cfgIds = { main: "cfg-main", sub_a: "cfg-sub-a", sub_b: "cfg-sub-b" };
       for (const core of ["main", "sub_a", "sub_b"]) {
         const info = cores[core] || {};
         const statusEl = document.getElementById(`status-key-${core}`);
         const modelEl = document.getElementById(`modal-model-${core}`);
+        const cfgEl = document.getElementById(cfgIds[core]);
         if (info.configured) {
-          statusEl.textContent = `已配置 (${info.masked_key})`;
-          statusEl.className = "text-[11px] font-mono text-emerald-400 mt-0.5";
+          const srcLabel = info.source === "env" ? t("key_from_env") : t("key_set_prefix");
+          statusEl.textContent = `${srcLabel} (${info.masked_key})`;
+          statusEl.className = info.source === "env"
+            ? "text-[11px] font-mono text-sky-400 mt-0.5"
+            : "text-[11px] font-mono text-emerald-400 mt-0.5";
+          modelEl.value = info.model || "";
+          if (cfgEl) cfgEl.value = info.model || "";
         } else {
-          statusEl.textContent = "未配置";
+          statusEl.textContent = t("key_not_set");
           statusEl.className = "text-[11px] font-mono text-amber-400 mt-0.5";
-        }
-        if (info.model && !modelEl.value) {
-          modelEl.value = info.model;
-        } else if (info.model) {
-          modelEl.value = info.model;
+          modelEl.value = "";
+          if (cfgEl) cfgEl.value = "";
         }
       }
     }
@@ -882,20 +1254,106 @@
         const inp = document.getElementById(btn.dataset.toggleKey);
         const hidden = inp.type === "password";
         inp.type = hidden ? "text" : "password";
-        btn.textContent = hidden ? "隐藏" : "显示";
+        btn.textContent = hidden ? t("hide_key") : t("show_key");
       });
     });
+
+    const detectTimers = {};
+    const lastDetectedRecMap = {};
+
+    async function autoDetectCoreKey(core) {
+      const keyInput = document.getElementById(`modal-key-${core}`);
+      const statusEl = document.getElementById(`status-key-${core}`);
+      const modelEl = document.getElementById(`modal-model-${core}`);
+      const key = keyInput.value.trim();
+      if (key.length < 16) return;
+
+      statusEl.textContent = state.lang === "en" ? "Detecting model..." : "正在自动识别大模型...";
+      statusEl.className = "text-[11px] font-mono text-[#93B4FF] mt-0.5";
+
+      try {
+        const resp = await fetch("/api/keys/detect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ api_key: key, core }),
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data.detected && data.recommended_model) {
+          modelEl.value = data.recommended_model;
+          lastDetectedRecMap[core] = data.recommended_map || null;
+          statusEl.textContent =
+            state.lang === "en"
+              ? `Detected: ${data.provider_label}`
+              : `已识别: ${data.provider_label}`;
+          statusEl.className = "text-[11px] font-mono text-emerald-400 mt-0.5";
+
+          // Merge live detected models into datalist presets
+          if (Array.isArray(data.available_models) && data.available_models.length) {
+            const presets = document.getElementById("model-presets");
+            const existing = new Set(Array.from(presets.options).map((o) => o.value));
+            data.available_models.forEach((m) => {
+              if (!existing.has(m)) {
+                const opt = document.createElement("option");
+                opt.value = m;
+                presets.appendChild(opt);
+              }
+            });
+          }
+        } else {
+          statusEl.textContent =
+            state.lang === "en" ? "Unrecognized key (set model manually)" : "未自动识别（请检查密钥或手动填模型）";
+          statusEl.className = "text-[11px] font-mono text-amber-400 mt-0.5";
+        }
+      } catch {
+        statusEl.textContent = state.lang === "en" ? "Detect failed" : "识别请求失败";
+        statusEl.className = "text-[11px] font-mono text-amber-400 mt-0.5";
+      }
+    }
+
+    for (const core of ["main", "sub_a", "sub_b"]) {
+      const inp = document.getElementById(`modal-key-${core}`);
+      inp.addEventListener("input", () => {
+        clearTimeout(detectTimers[core]);
+        detectTimers[core] = setTimeout(() => autoDetectCoreKey(core), 450);
+      });
+      inp.addEventListener("paste", () => {
+        clearTimeout(detectTimers[core]);
+        detectTimers[core] = setTimeout(() => autoDetectCoreKey(core), 120);
+      });
+    }
 
     document.getElementById("btn-copy-main-key").addEventListener("click", () => {
       const mainKey = document.getElementById("modal-key-main").value.trim();
       const msgEl = document.getElementById("modal-key-msg");
       if (!mainKey) {
-        msgEl.textContent = "请先在第一行输入主核 API Key";
+        msgEl.textContent = state.lang === "en" ? "Enter Main API Key in row 1 first." : "请先在第一行输入主核 API Key";
         return;
       }
       document.getElementById("modal-key-sub_a").value = mainKey;
       document.getElementById("modal-key-sub_b").value = mainKey;
-      msgEl.textContent = "已将主核密钥复制到副核 A 和副核 B";
+      if (lastDetectedRecMap.main) {
+        document.getElementById("modal-model-sub_a").value = lastDetectedRecMap.main.sub_a;
+        document.getElementById("modal-model-sub_b").value = lastDetectedRecMap.main.sub_b;
+      }
+      msgEl.textContent =
+        state.lang === "en"
+          ? "Copied Main key & matched models to Sub-A and Sub-B."
+          : "已将主核密钥及对应模型复制到副核 A 和副核 B";
+    });
+
+    document.getElementById("btn-clear-api-keys").addEventListener("click", async () => {
+      const msgEl = document.getElementById("modal-key-msg");
+      const resp = await fetch(`/api/keys?session_id=${encodeURIComponent(state.sessionId)}`, {
+        method: "DELETE",
+      });
+      if (resp.ok) {
+        for (const core of ["main", "sub_a", "sub_b"]) {
+          document.getElementById(`modal-key-${core}`).value = "";
+        }
+        await loadKeyStatus();
+        msgEl.textContent = state.lang === "en" ? "All saved API keys cleared." : "已清空全部本地保存的 API 密钥。";
+      }
     });
 
     document.getElementById("btn-save-api-key").addEventListener("click", async () => {
@@ -1009,8 +1467,10 @@
     });
 
     // =========================================================================
-    // Sessions List & Switching
+    // Sessions List, Drag-and-Drop Reordering & Deletion
     // =========================================================================
+    let draggedSessionId = null;
+
     async function loadSessionsList() {
       const resp = await fetch("/api/sessions");
       if (!resp.ok) return;
@@ -1021,23 +1481,99 @@
       const hasCurrent = sessions.some((s) => s.session_id === state.sessionId);
       const merged = hasCurrent
         ? sessions
-        : [{ session_id: state.sessionId, title: "新会话", turn_count: 0 }, ...sessions];
+        : [{ session_id: state.sessionId, title: t("new_chat"), turn_count: 0 }, ...sessions];
 
       listEl.innerHTML = merged
         .map((s) => {
           const active = s.session_id === state.sessionId;
+          const displayTitle = s.title === "新会话" ? t("new_chat") : s.title;
           return `
-            <button type="button" data-sid="${escapeHtml(s.session_id)}"
-              class="session-item w-full text-left px-3 py-2 rounded-lg text-[13px] truncate transition-colors ${
+            <div draggable="true" data-sid="${escapeHtml(s.session_id)}"
+              class="session-item group flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors ${
                 active ? "bg-[#2A2A2E] text-white font-medium" : "text-[#A1A1AA] hover:bg-[#232327] hover:text-white"
               }">
-              ${escapeHtml(s.title)}
-            </button>`;
+              <span class="drag-handle cursor-grab text-[#52525B] group-hover:text-[#A1A1AA] text-xs select-none shrink-0" title="Drag to reorder / 拖拽排序">⋮⋮</span>
+              <span class="session-title flex-1 truncate">${escapeHtml(displayTitle)}</span>
+              <button type="button" data-del-sid="${escapeHtml(s.session_id)}" title="${t("delete_btn")}"
+                class="del-session opacity-0 group-hover:opacity-100 w-5 h-5 rounded hover:bg-[#3A3A42] text-[#8E8E93] hover:text-red-400 flex items-center justify-center text-xs shrink-0 transition-opacity">×</button>
+            </div>`;
         })
         .join("");
 
-      listEl.querySelectorAll(".session-item").forEach((btn) => {
-        btn.addEventListener("click", () => switchSession(btn.dataset.sid));
+      listEl.querySelectorAll(".session-item").forEach((row) => {
+        const sid = row.dataset.sid;
+
+        row.addEventListener("click", (e) => {
+          if (e.target.closest(".del-session")) return;
+          switchSession(sid);
+        });
+
+        row.addEventListener("dragstart", (e) => {
+          draggedSessionId = sid;
+          row.classList.add("opacity-40");
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", sid);
+        });
+
+        row.addEventListener("dragend", () => {
+          draggedSessionId = null;
+          row.classList.remove("opacity-40");
+          listEl.querySelectorAll(".session-item").forEach((el) => {
+            el.classList.remove("border-t-2", "border-[#4B6BFD]");
+          });
+        });
+
+        row.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (!draggedSessionId || draggedSessionId === sid) return;
+          row.classList.add("border-t-2", "border-[#4B6BFD]");
+        });
+
+        row.addEventListener("dragleave", () => {
+          row.classList.remove("border-t-2", "border-[#4B6BFD]");
+        });
+
+        row.addEventListener("drop", async (e) => {
+          e.preventDefault();
+          row.classList.remove("border-t-2", "border-[#4B6BFD]");
+          if (!draggedSessionId || draggedSessionId === sid) return;
+
+          const draggedEl = listEl.querySelector(`.session-item[data-sid="${CSS.escape(draggedSessionId)}"]`);
+          if (draggedEl && draggedEl !== row) {
+            listEl.insertBefore(draggedEl, row);
+            const newOrder = Array.from(listEl.querySelectorAll(".session-item")).map((el) => el.dataset.sid);
+            await fetch("/api/sessions/reorder", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ session_ids: newOrder }),
+            });
+          }
+        });
+      });
+
+      listEl.querySelectorAll(".del-session").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          if (state.streaming) return;
+          const sid = btn.dataset.delSid;
+          await fetch(`/api/sessions/${encodeURIComponent(sid)}`, { method: "DELETE" });
+          if (sid === state.sessionId) {
+            const remaining = Array.from(listEl.querySelectorAll(".session-item"))
+              .map((el) => el.dataset.sid)
+              .filter((id) => id !== sid);
+            if (remaining.length > 0) {
+              await switchSession(remaining[0]);
+            } else {
+              state.sessionId = createSessionId();
+              elMessagesList.innerHTML = "";
+              setChatViewActive(false);
+              await loadSessionsList();
+              refreshAllDrawerData();
+            }
+          } else {
+            await loadSessionsList();
+          }
+        });
       });
     }
 
@@ -1066,9 +1602,9 @@
             ui.statusLine.classList.add("hidden");
             ui.body.innerHTML = renderMarkdown(t.main_answer);
             ui.metaBar.innerHTML = `
-              <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">${escapeHtml(ROUTE_LABELS[t.route] || t.route)}</span>
-              <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">场景: ${escapeHtml(t.scenario)}</span>
-              <span class="text-[#71717A] ml-1">第 ${t.turn_id} 轮</span>
+              <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">${escapeHtml(t("routes")[t.route] || t.route)}</span>
+              <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">${t("badge_scenario")}: ${escapeHtml(t.scenario)}</span>
+              <span class="text-[#71717A] ml-1">${t("turn_fmt")(t.turn_id)}</span>
             `;
             ui.metaBar.classList.remove("hidden");
           }
@@ -1178,8 +1714,10 @@
 
     function showRefinedAboveInput(data) {
       if (!data || !data.refined) return;
-      const typeLabel = REFINEMENT_TYPE_LABELS[data.refinement_type] || "专业化表达";
-      elRefinedType.textContent = data.was_refined ? `${typeLabel} · 已提纯` : "寒暄/清晰指令 · 原样放行";
+      const typeLabel = t("refTypes")[data.refinement_type] || t("refine_badge");
+      elRefinedType.textContent = data.was_refined
+        ? `${typeLabel} · ${state.lang === "en" ? "Refined" : "已提纯"}`
+        : state.lang === "en" ? "Chitchat / Clear · Pass-Through" : "寒暄/清晰指令 · 原样放行";
       elRefinedText.textContent = data.refined;
       elRefinedBar.classList.remove("hidden");
     }
@@ -1226,13 +1764,13 @@
       wrap.innerHTML = `
         <div class="refined-card ${pendingRefine ? "" : "hidden"} max-w-[82%] rounded-xl bg-[#1A1D29] border border-[#2F3A5E] px-3.5 py-2 text-xs text-[#D6E0FF]">
           <div class="flex items-center gap-1.5 text-[10px] text-[#93B4FF] mb-1">
-            <span class="px-1.5 py-0.5 rounded bg-[#4B6BFD]/25 font-medium">改写后的专业表达</span>
-            <span class="refined-type-badge">${pendingRefine ? "正在提纯..." : ""}</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#4B6BFD]/25 font-medium">${t("refined_card_title")}</span>
+            <span class="refined-type-badge">${pendingRefine ? t("refined_pending") : ""}</span>
           </div>
-          <div class="refined-content leading-5 text-[#E4E4E7] whitespace-pre-wrap">${pendingRefine ? "前置路由正在解析意图与术语..." : ""}</div>
+          <div class="refined-content leading-5 text-[#E4E4E7] whitespace-pre-wrap">${pendingRefine ? t("refined_pending_body") : ""}</div>
         </div>
         <div class="max-w-[82%] rounded-2xl bg-[#27272C] border border-[#34343B] text-[#F4F4F5] px-4 py-2.5 text-sm leading-6 whitespace-pre-wrap">
-          <div class="text-[10px] text-[#8E8E93] mb-0.5">用户原话</div>
+          <div class="text-[10px] text-[#8E8E93] mb-0.5">${t("user_original_label")}</div>
           <div>${escapeHtml(text)}</div>
         </div>
       `;
@@ -1248,19 +1786,47 @@
 
     function updateUserRefinedHeader(userUi, evt) {
       if (!userUi) return;
-      const typeLabel = REFINEMENT_TYPE_LABELS[evt.refinement_type] || "专业化改写";
+      const typeLabel = t("refTypes")[evt.refinement_type] || t("refine_badge");
       userUi.refinedCard.classList.remove("hidden");
-      userUi.refinedTypeBadge.textContent = evt.was_refined ? typeLabel : "原样放行";
+      userUi.refinedTypeBadge.textContent = evt.was_refined ? typeLabel : t("refTypes").none;
       userUi.refinedContent.textContent = evt.refined || evt.original || "";
     }
+
+    function renderRefineToggle() {
+      const btn = document.getElementById("btn-toggle-refine");
+      const dot = document.getElementById("refine-toggle-dot");
+      const st = document.getElementById("refine-toggle-state");
+      if (!btn) return;
+      if (state.enableRefine) {
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#4B6BFD]/20 border border-[#4B6BFD] text-xs text-white transition-colors";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-[#93B4FF]";
+        st.textContent = "ON";
+        st.className = "text-[10px] font-mono text-[#93B4FF]";
+      } else {
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C1C20] border border-[#2C2C32] text-xs text-[#9CA3AF] hover:text-white transition-colors";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-[#52525B]";
+        st.textContent = "OFF";
+        st.className = "text-[10px] font-mono text-[#71717A]";
+        elRefinedBar.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("btn-toggle-refine").addEventListener("click", () => {
+      state.enableRefine = !state.enableRefine;
+      localStorage.setItem("tricore_enable_refine", String(state.enableRefine));
+      renderRefineToggle();
+    });
 
     function createAssistantBubble() {
       const wrap = document.createElement("div");
       wrap.className = "space-y-1.5";
       wrap.innerHTML = `
-        <div class="status-line text-[11px] text-[#8E8E93] flex items-center gap-1.5">
-          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#4B6BFD] animate-pulse"></span>
-          <span class="status-text">正在连接三核编排器...</span>
+        <div class="status-line text-[11px] text-[#8E8E93] flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#4B6BFD] animate-pulse"></span>
+            <span class="status-text">${t("status_connecting")}</span>
+          </span>
+          <span class="live-timer font-mono text-[11px] text-[#93B4FF]">0.0s</span>
         </div>
         <div class="prose-body text-sm text-[#E4E4E7]"></div>
         <div class="meta-bar hidden pt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#8E8E93]"></div>
@@ -1271,6 +1837,7 @@
         wrap,
         statusLine: wrap.querySelector(".status-line"),
         statusText: wrap.querySelector(".status-text"),
+        liveTimer: wrap.querySelector(".live-timer"),
         body: wrap.querySelector(".prose-body"),
         metaBar: wrap.querySelector(".meta-bar"),
       };
@@ -1296,9 +1863,24 @@
       autoResizeInput();
       elAutocomplete.classList.add("hidden");
 
-      const userUi = appendUserBubble(text, true);
+      const userUi = appendUserBubble(text, state.enableRefine);
       const ui = createAssistantBubble();
       let fullText = "";
+
+      const startedAt = performance.now();
+      let firstTokenAt = null;
+      const timerId = setInterval(() => {
+        const elapsed = ((performance.now() - startedAt) / 1000).toFixed(1);
+        if (firstTokenAt === null) {
+          ui.liveTimer.textContent = `${t("thinking_fmt")(elapsed)}`;
+        } else {
+          const thinkS = ((firstTokenAt - startedAt) / 1000).toFixed(1);
+          const genS = Math.max(0.1, (performance.now() - firstTokenAt) / 1000);
+          const approxTok = Math.max(1, Math.round(fullText.length * 0.55));
+          const tps = (approxTok / genS).toFixed(1);
+          ui.liveTimer.textContent = `${t("thinking_fmt")(thinkS)} · ${tps} tok/s`;
+        }
+      }, 100);
 
       try {
         const resp = await fetch(`/api/sessions/${encodeURIComponent(state.sessionId)}/chat/stream`, {
@@ -1309,6 +1891,7 @@
             mode: state.mode,
             memory_policy: state.memoryPolicy,
             eco_profile: state.ecoProfile,
+            enable_refine: state.enableRefine,
           }),
         });
 
@@ -1349,28 +1932,39 @@
               showRefinedAboveInput(evt);
               window.TriCoreEventBus.emit("refined_prompt", evt);
             } else if (evt.type === "token") {
+              if (firstTokenAt === null) {
+                firstTokenAt = performance.now();
+              }
               fullText += evt.content || "";
               ui.body.innerHTML = renderMarkdown(fullText);
               scrollToBottom();
             } else if (evt.type === "done") {
+              clearInterval(timerId);
               ui.statusLine.classList.add("hidden");
-              const routeName = ROUTE_LABELS[evt.route] || evt.route;
-              const memLabel = evt.memory_written ? "已更新上下文" : "跳过记录";
+              const routeName = t("routes")[evt.route] || evt.route;
+              const memLabel = evt.memory_written ? t("badge_ctx_updated") : t("badge_ctx_skipped");
               const extraBadges = [];
               if (evt.route === "auto_upgrade_main") {
-                extraBadges.push(`<span class="px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-300">自检升级主核</span>`);
+                extraBadges.push(`<span class="px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-300">${t("badge_auto_upgrade")}</span>`);
               }
               if (evt.budget_downgraded) {
-                extraBadges.push(`<span class="px-2 py-0.5 rounded-full border border-red-500/40 bg-red-500/15 text-red-300">预算上限 · 已锁定 Eco</span>`);
+                extraBadges.push(`<span class="px-2 py-0.5 rounded-full border border-red-500/40 bg-red-500/15 text-red-300">${t("badge_budget_locked")}</span>`);
               } else if (evt.budget_warning) {
-                extraBadges.push(`<span class="px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-300">预算预警 ≥80%</span>`);
+                extraBadges.push(`<span class="px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-300">${t("badge_budget_warn")}</span>`);
               }
+              const m = evt.metrics || {};
+              const thinkS = m.thinking_time_s !== undefined ? m.thinking_time_s : ((firstTokenAt ? firstTokenAt - startedAt : performance.now() - startedAt) / 1000).toFixed(2);
+              const totalS = m.total_time_s !== undefined ? m.total_time_s : ((performance.now() - startedAt) / 1000).toFixed(2);
+              const tps = m.tokens_per_sec !== undefined ? m.tokens_per_sec : 0;
+              const outTok = m.output_tokens !== undefined ? m.output_tokens : 0;
               ui.metaBar.innerHTML = `
                 <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">${escapeHtml(routeName)}</span>
-                <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">场景: ${escapeHtml(evt.scenario)}</span>
+                <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">${t("badge_scenario")}: ${escapeHtml(evt.scenario)}</span>
                 <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">${memLabel}</span>
+                <span class="px-2 py-0.5 rounded-full border border-[#2F3A5E] bg-[#1A1D29] text-[#93B4FF] font-mono">⏱ ${t("thinking_fmt")(thinkS)} · ${t("total_time_fmt")(totalS)}</span>
+                <span class="px-2 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-mono">⚡ ${t("efficiency_fmt")(tps, outTok)}</span>
                 ${extraBadges.join("")}
-                <span class="text-[#71717A] ml-1">第 ${evt.turn_id} 轮</span>
+                <span class="text-[#71717A] ml-1">${t("turn_fmt")(evt.turn_id)}</span>
               `;
               ui.metaBar.classList.remove("hidden");
               window.TriCoreEventBus.emit("done", evt);
@@ -1390,6 +1984,7 @@
         ui.statusLine.classList.add("hidden");
         ui.body.innerHTML = `<div class="p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 text-xs">${escapeHtml(err.message)}</div>`;
       } finally {
+        clearInterval(timerId);
         state.streaming = false;
         elBtnSend.disabled = false;
         elInput.focus();
@@ -1410,16 +2005,16 @@
       document.getElementById("stat-cost-cny").textContent = `¥${Number(totals.cost_cny || 0).toFixed(4)}`;
       document.getElementById("stat-cost-usd").textContent = `$${Number(totals.cost_usd || 0).toFixed(6)} · ${totals.total_tokens || 0} tok`;
       const pct = Number(vs.saved_percent || 0);
-      document.getElementById("stat-saved-pct").textContent = `${pct >= 0 ? "节省 " : "额外投入 "}${Math.abs(pct).toFixed(1)}%`;
-      document.getElementById("stat-baseline-cny").textContent = `单主核基准 ¥${Number(vs.baseline_cost_cny || 0).toFixed(4)}`;
-      document.getElementById("stat-main-skipped").textContent = `${sleep.main_skipped_calls || 0} 次`;
-      document.getElementById("stat-total-calls").textContent = `${totals.calls || 0} 次调用`;
+      document.getElementById("stat-saved-pct").textContent = t("saved_fmt")(pct);
+      document.getElementById("stat-baseline-cny").textContent = t("baseline_fmt")(vs.baseline_cost_cny);
+      document.getElementById("stat-main-skipped").textContent = t("times_fmt")(sleep.main_skipped_calls || 0);
+      document.getElementById("stat-total-calls").textContent = t("calls_fmt")(totals.calls || 0);
       renderBudgetStatus(data);
 
       const barsEl = document.getElementById("role-cost-bars");
       const roles = Object.entries(data.by_role || {});
       if (!roles.length) {
-        barsEl.innerHTML = `<div class="text-[#71717A]">暂无调用记录</div>`;
+        barsEl.innerHTML = `<div class="text-[#71717A]">${t("no_calls")}</div>`;
         return;
       }
       const totalUsd = Number(totals.cost_usd || 0) || 1e-12;
@@ -1429,7 +2024,7 @@
           return `
             <div>
               <div class="flex justify-between text-[11px] text-[#A1A1AA] mb-0.5">
-                <span>${ROLE_LABELS[role] || role} (${info.calls}次)</span>
+                <span>${t("roles")[role] || role} (${info.calls})</span>
                 <span>¥${Number(info.cost_cny || 0).toFixed(4)} (${share}%)</span>
               </div>
               <div class="h-1.5 w-full bg-[#2A2A30] rounded-full overflow-hidden">
@@ -1456,27 +2051,27 @@
         wrap.classList.remove("hidden");
         fill.style.width = `${Math.min(100, pct)}%`;
         if (exceeded) {
-          badge.textContent = "已超支 · 锁定 Eco";
+          badge.textContent = t("budget_over_badge");
           badge.className = "text-[11px] text-red-400 font-medium";
           fill.className = "h-full bg-red-500 rounded-full transition-all";
-          text.textContent = `已消耗 ${pct.toFixed(1)}%（上限 ¥${Number(limit).toFixed(2)}），已强制锁定 Eco 模式`;
+          text.textContent = t("budget_over_text")(pct, limit);
           text.className = "text-[11px] text-red-400";
         } else if (warning) {
-          badge.textContent = `预警 ${pct.toFixed(1)}%`;
+          badge.textContent = t("budget_warn_badge")(pct);
           badge.className = "text-[11px] text-amber-400 font-medium";
           fill.className = "h-full bg-amber-400 rounded-full transition-all";
-          text.textContent = `已消耗 ${pct.toFixed(1)}%（上限 ¥${Number(limit).toFixed(2)}），接近预算上限`;
+          text.textContent = t("budget_warn_text")(pct, limit);
           text.className = "text-[11px] text-amber-400";
         } else {
-          badge.textContent = `已用 ${pct.toFixed(1)}%`;
+          badge.textContent = t("budget_ok_badge")(pct);
           badge.className = "text-[11px] text-[#93B4FF]";
           fill.className = "h-full bg-[#4B6BFD] rounded-full transition-all";
-          text.textContent = `预算上限 ¥${Number(limit).toFixed(2)}（正常）`;
+          text.textContent = t("budget_ok_text")(limit);
           text.className = "text-[11px] text-[#8E8E93]";
         }
       } else {
         if (document.activeElement !== input) input.value = "";
-        badge.textContent = "未设上限";
+        badge.textContent = t("budget_none");
         badge.className = "text-[11px] text-[#8E8E93]";
         wrap.classList.add("hidden");
       }
@@ -1527,13 +2122,13 @@
       presets.innerHTML = (data.available_models || [])
         .map((m) => `<option value="${escapeHtml(m)}"></option>`)
         .join("");
-      document.getElementById("cfg-main").value = data.model_map.main || "";
-      document.getElementById("cfg-sub-a").value = data.model_map.sub_a || "";
-      document.getElementById("cfg-sub-b").value = data.model_map.sub_b || "";
+      const cores = state.keyStatus.cores || {};
+      document.getElementById("cfg-main").value = (cores.main && cores.main.configured) ? (data.model_map.main || "") : "";
+      document.getElementById("cfg-sub-a").value = (cores.sub_a && cores.sub_a.configured) ? (data.model_map.sub_a || "") : "";
+      document.getElementById("cfg-sub-b").value = (cores.sub_b && cores.sub_b.configured) ? (data.model_map.sub_b || "") : "";
       state.ecoProfile = data.eco_profile || "balanced";
       renderEcoProfileButtons();
-      document.getElementById("active-model-label").textContent =
-        (data.model_map.main || "").split(":").pop() || "Tri-Core";
+      updateActiveModelPill();
     }
 
     document.getElementById("btn-save-config").addEventListener("click", async () => {
@@ -1550,9 +2145,8 @@
       });
       if (resp.ok) {
         const res = await resp.json();
-        statusEl.textContent = "已保存";
-        document.getElementById("active-model-label").textContent =
-          (res.model_map.main || "").split(":").pop() || "Tri-Core";
+        statusEl.textContent = t("saved");
+        await loadKeyStatus();
         window.TriCoreEventBus.emit("model_map", res.model_map);
         loadBilling();
       } else {
@@ -1578,18 +2172,18 @@
         .map((core) => {
           const item = scMatrix[core] || { current_weight: 70, locked: false, sleeping: false };
           const badge = item.sleeping
-            ? `<span class="px-1.5 py-0.5 rounded bg-[#2D2D34] text-[#8E8E93] text-[10px]">休眠</span>`
-            : `<span class="px-1.5 py-0.5 rounded bg-[#4B6BFD]/25 text-[#93B4FF] text-[10px]">激活</span>`;
+            ? `<span class="px-1.5 py-0.5 rounded bg-[#2D2D34] text-[#8E8E93] text-[10px]">${t("core_sleeping")}</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-[#4B6BFD]/25 text-[#93B4FF] text-[10px]">${t("core_active")}</span>`;
           return `
             <div class="p-3 rounded-xl border border-[#2C2C32] bg-[#202024] space-y-2">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                  <span class="font-medium text-white">${CORE_LABELS[core]}</span>
+                  <span class="font-medium text-white">${t("cores")[core]}</span>
                   ${badge}
                 </div>
                 <label class="inline-flex items-center gap-1 text-[#A1A1AA] cursor-pointer">
                   <input type="checkbox" class="weight-lock accent-[#4B6BFD]" data-core="${core}" ${item.locked ? "checked" : ""} />
-                  <span>锁定</span>
+                  <span>${t("core_lock")}</span>
                 </label>
               </div>
               <div class="flex items-center gap-3">
@@ -1723,7 +2317,7 @@
       state.plugins = data.plugins || [];
       const listEl = document.getElementById("plugins-list");
       if (!state.plugins.length) {
-        listEl.innerHTML = `<div class="text-[#71717A]">暂无插件</div>`;
+        listEl.innerHTML = `<div class="text-[#71717A]">${t("no_plugins")}</div>`;
         return;
       }
       listEl.innerHTML = state.plugins
@@ -1737,7 +2331,7 @@
               <div class="text-[11px] text-[#8E8E93] mt-0.5">${escapeHtml(p.description)}</div>
             </div>
             <button type="button" data-id="${escapeHtml(p.plugin_id)}"
-              class="del-plugin text-[11px] text-[#71717A] hover:text-red-400 shrink-0">删除</button>
+              class="del-plugin text-[11px] text-[#71717A] hover:text-red-400 shrink-0">${t("delete_btn")}</button>
           </div>`
         )
         .join("");
@@ -1811,6 +2405,8 @@
     }
 
     // Boot
+    applyLanguage(state.lang);
+    renderRefineToggle();
     loadKeyStatus();
     loadConfig();
     loadPlugins();

@@ -250,6 +250,13 @@ class MultiProviderLLMClient(LLMClient):
         endpoint = base_url.rstrip("/") + "/chat/completions"
         return endpoint, api_key, model_name
 
+    @staticmethod
+    def _effective_max_tokens(model_name: str, requested: int) -> int:
+        lower = model_name.lower()
+        if any(tag in lower for tag in ("reasoner", "-r1", "qwq", "o1", "o3", "2.5-pro", "thinking")):
+            return max(requested, 8192)
+        return requested
+
     async def complete(
         self,
         model: str,
@@ -261,13 +268,14 @@ class MultiProviderLLMClient(LLMClient):
         on_usage: Optional[UsageCallback] = None,
     ) -> str:
         endpoint, api_key, model_name = self.resolve_endpoint(model)
+        eff_max = self._effective_max_tokens(model_name, max_tokens)
         payload: Dict[str, Any] = {
             "model": model_name,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            "max_tokens": max_tokens,
+            "max_tokens": eff_max,
             "temperature": temperature,
             "stream": False,
         }
@@ -288,7 +296,7 @@ class MultiProviderLLMClient(LLMClient):
         content = ""
         if choices:
             message = choices[0].get("message") or {}
-            content = message.get("content") or ""
+            content = message.get("content") or message.get("reasoning_content") or ""
 
         raw_usage = data.get("usage") or {}
         prompt_tokens = raw_usage.get("prompt_tokens")
@@ -310,13 +318,14 @@ class MultiProviderLLMClient(LLMClient):
         on_usage: Optional[UsageCallback] = None,
     ) -> AsyncIterator[str]:
         endpoint, api_key, model_name = self.resolve_endpoint(model)
+        eff_max = self._effective_max_tokens(model_name, max_tokens)
         payload: Dict[str, Any] = {
             "model": model_name,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            "max_tokens": max_tokens,
+            "max_tokens": eff_max,
             "temperature": temperature,
             "stream": True,
             "stream_options": {"include_usage": True},
@@ -328,6 +337,7 @@ class MultiProviderLLMClient(LLMClient):
 
         client = self._get_client()
         collected_chunks: list[str] = []
+        reasoning_chunks: list[str] = []
         usage_reported = False
 
         async with client.stream("POST", endpoint, headers=headers, json=payload) as resp:
@@ -366,6 +376,16 @@ class MultiProviderLLMClient(LLMClient):
                     if text:
                         collected_chunks.append(text)
                         yield text
+                    else:
+                        rc = delta.get("reasoning_content")
+                        if rc:
+                            reasoning_chunks.append(rc)
+
+        # Fallback if a reasoning model exhausted tokens before emitting content
+        if not collected_chunks and reasoning_chunks:
+            fallback_text = "".join(reasoning_chunks)
+            collected_chunks.append(fallback_text)
+            yield fallback_text
 
         if not usage_reported:
             prompt_tokens = estimate_tokens(system_prompt) + estimate_tokens(user_prompt)

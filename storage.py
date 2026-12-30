@@ -131,6 +131,7 @@ class SQLiteStorage:
                     weight_matrix_json TEXT NOT NULL,
                     hot_memory_json TEXT NOT NULL,
                     model_map_json TEXT NOT NULL,
+                    sort_order INTEGER NOT NULL DEFAULT 0,
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
 
@@ -179,7 +180,7 @@ class SQLiteStorage:
                 );
                 """
             )
-            # Safe schema migration for existing DBs lacking refined_prompt
+            # Safe schema migrations for existing DBs
             cols = {
                 r["name"]
                 for r in conn.execute("PRAGMA table_info(cold_turns)").fetchall()
@@ -187,6 +188,14 @@ class SQLiteStorage:
             if "refined_prompt" not in cols:
                 conn.execute(
                     "ALTER TABLE cold_turns ADD COLUMN refined_prompt TEXT NOT NULL DEFAULT ''"
+                )
+            sess_cols = {
+                r["name"]
+                for r in conn.execute("PRAGMA table_info(sessions)").fetchall()
+            }
+            if "sort_order" not in sess_cols:
+                conn.execute(
+                    "ALTER TABLE sessions ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0"
                 )
             conn.commit()
 
@@ -363,14 +372,14 @@ class SQLiteStorage:
         with self._connect() as conn:
             rows = conn.execute(
                 """
-                SELECT s.session_id, s.updated_at,
+                SELECT s.session_id, s.sort_order, s.updated_at,
                        (SELECT user_message FROM cold_turns c
                         WHERE c.session_id = s.session_id
                         ORDER BY c.turn_id ASC LIMIT 1) AS first_message,
                        (SELECT COUNT(*) FROM cold_turns c
                         WHERE c.session_id = s.session_id) AS turn_count
                 FROM sessions s
-                ORDER BY s.updated_at DESC
+                ORDER BY s.sort_order ASC, s.updated_at DESC
                 LIMIT ?
                 """,
                 (int(limit),),
@@ -378,6 +387,7 @@ class SQLiteStorage:
             return [
                 {
                     "session_id": r["session_id"],
+                    "sort_order": int(r["sort_order"] or 0),
                     "title": (r["first_message"][:22] + "...") if r["first_message"] and len(r["first_message"]) > 22 else (r["first_message"] or "新会话"),
                     "turn_count": int(r["turn_count"] or 0),
                     "updated_at": r["updated_at"],
@@ -387,6 +397,27 @@ class SQLiteStorage:
 
     async def list_sessions(self, limit: int = 30) -> List[Dict[str, Any]]:
         return await asyncio.to_thread(self._list_sessions_sync, limit)
+
+    def _delete_session_sync(self, session_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM sessions WHERE session_id = ?", (session_id,))
+            conn.commit()
+            return cur.rowcount > 0
+
+    async def delete_session(self, session_id: str) -> bool:
+        return await asyncio.to_thread(self._delete_session_sync, session_id)
+
+    def _reorder_sessions_sync(self, session_ids: List[str]) -> None:
+        with self._connect() as conn:
+            for idx, sid in enumerate(session_ids):
+                conn.execute(
+                    "UPDATE sessions SET sort_order = ? WHERE session_id = ?",
+                    (idx, str(sid)),
+                )
+            conn.commit()
+
+    async def reorder_sessions(self, session_ids: List[str]) -> None:
+        await asyncio.to_thread(self._reorder_sessions_sync, session_ids)
 
     # ------------------------------------------------------------------
     # Cold turns
