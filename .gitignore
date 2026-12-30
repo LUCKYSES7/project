@@ -1,0 +1,14 @@
+# Local secrets & environment variables
+.env
+
+# SQLite database & WAL files
+*.db
+*.db-wal
+*.db-shm
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

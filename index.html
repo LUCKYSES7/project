@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tri-Code · 异构多智能体协同助学系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-sidebar: #1B1B1D;
+      --bg-main: #141416;
+      --bg-card: #222225;
+      --bg-hover: #2A2A2E;
+      --border-subtle: #2E2E32;
+      --text-primary: #ECECF1;
+      --text-secondary: #9CA3AF;
+    }
+    html, body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .prose-body pre {
+      background: #1B1B1F;
+      border: 1px solid #2E2E34;
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 10px 0;
+      color: #E5E7EB;
+    }
+    .prose-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .prose-body p code {
+      background: #27272B;
+      color: #E5E7EB;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .prose-body p {
+      margin: 6px 0;
+      line-height: 1.75;
+    }
+    .prose-body ul, .prose-body ol {
+      margin: 6px 0 6px 20px;
+      line-height: 1.75;
+    }
+    .prose-body ul { list-style-type: disc; }
+    .prose-body ol { list-style-type: decimal; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #333338; border-radius: 9999px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="h-screen flex overflow-hidden bg-[#141416] text-[#ECECF1] select-none">
+
+  <!-- Left Sidebar (Minimalist Dark Harness Style) -->
+  <aside id="left-sidebar" class="w-60 bg-[#1B1B1D] border-r border-[#262629] flex flex-col shrink-0 transition-all duration-200">
+    <!-- Brand Header -->
+    <div class="h-14 px-4 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12,2.5 21,18.5 3,18.5" stroke-linejoin="round" />
+          <circle cx="12" cy="13.5" r="2.1" fill="currentColor" />
+        </svg>
+        <span class="font-semibold text-[16px] tracking-tight text-white">Tri-Code</span>
+        <span class="text-[10px] font-medium px-1.5 py-0.5 rounded border border-[#3A3A40] text-[#A1A1AA] tracking-wider">CORE</span>
+      </div>
+    </div>
+
+    <!-- New Session Button -->
+    <div class="px-3 pb-3">
+      <button id="btn-new-session" type="button"
+        class="w-full h-9 rounded-lg bg-[#27272A] hover:bg-[#303035] border border-[#36363B] text-[13px] font-medium text-[#F4F4F5] flex items-center justify-center gap-2 transition-colors">
+        <svg class="w-4 h-4 text-[#D4D4D8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="8" x2="12" y2="16" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+        </svg>
+        <span>新会话</span>
+      </button>
+    </div>
+
+    <!-- Quick Nav Items -->
+    <nav class="px-2 space-y-0.5 text-[13px] text-[#D4D4D8]">
+      <button type="button" data-open-tab="plugins"
+        class="nav-shortcut w-full px-2.5 py-2 rounded-lg hover:bg-[#26262A] flex items-center gap-2.5 transition-colors">
+        <svg class="w-4 h-4 text-[#A1A1AA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+        </svg>
+        <span>插件</span>
+      </button>
+      <button type="button" data-open-tab="weights"
+        class="nav-shortcut w-full px-2.5 py-2 rounded-lg hover:bg-[#26262A] flex items-center gap-2.5 transition-colors">
+        <svg class="w-4 h-4 text-[#A1A1AA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+        </svg>
+        <span>路由权重</span>
+      </button>
+      <button type="button" data-open-tab="memory"
+        class="nav-shortcut w-full px-2.5 py-2 rounded-lg hover:bg-[#26262A] flex items-center gap-2.5 transition-colors">
+        <svg class="w-4 h-4 text-[#A1A1AA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <ellipse cx="12" cy="5" rx="9" ry="3" />
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+        </svg>
+        <span>上下文状态</span>
+      </button>
+      <button type="button" data-open-tab="billing"
+        class="nav-shortcut w-full px-2.5 py-2 rounded-lg hover:bg-[#26262A] flex items-center gap-2.5 transition-colors">
+        <svg class="w-4 h-4 text-[#A1A1AA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+        </svg>
+        <span>模型与成本</span>
+      </button>
+    </nav>
+
+    <!-- Sessions / Workspace Section -->
+    <div class="mt-4 px-4 flex items-center justify-between text-[11px] font-medium text-[#71717A]">
+      <span>工作区</span>
+      <button id="btn-refresh-sessions" type="button" title="刷新会话" class="hover:text-[#D4D4D8]">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mt-2 px-2 flex-1 overflow-y-auto space-y-0.5">
+      <div class="px-2.5 py-1.5 text-xs text-[#A1A1AA] flex items-center gap-2">
+        <svg class="w-3.5 h-3.5 text-[#60A5FA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>默认工作区</span>
+      </div>
+      <div id="sessions-list" class="space-y-0.5 pl-1"></div>
+    </div>
+
+    <!-- Bottom Bar: API Key Quick Access -->
+    <div class="p-3 border-t border-[#262629] flex items-center justify-between gap-2 shrink-0">
+      <button id="btn-open-key-modal-sidebar" type="button"
+        class="flex-1 h-8 px-2.5 rounded-lg bg-[#232327] hover:bg-[#2C2C31] border border-[#323237] flex items-center justify-between text-xs transition-colors">
+        <span class="flex items-center gap-2 truncate">
+          <span id="sidebar-key-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span id="sidebar-key-label" class="text-[#E4E4E7] truncate">配置 API 密钥</span>
+        </span>
+        <svg class="w-3.5 h-3.5 text-[#71717A] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex overflow-hidden relative bg-[#141416]">
+    <main class="flex-1 flex flex-col min-w-0 relative">
+      <!-- Minimal Top-Right Toolbar -->
+      <header class="h-12 px-4 flex items-center justify-between shrink-0 z-10">
+        <button id="btn-toggle-sidebar" type="button" title="切换侧边栏"
+          class="h-8 w-8 rounded-lg hover:bg-[#232327] text-[#A1A1AA] hover:text-white flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-open-key-modal-top" type="button"
+            class="h-8 px-2.5 rounded-lg bg-[#1F1F23] hover:bg-[#28282D] border border-[#2E2E34] text-xs text-[#D4D4D8] flex items-center gap-1.5 transition-colors">
+            <span id="top-key-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="top-key-text">API 密钥</span>
+          </button>
+          <button id="btn-open-settings" type="button" title="系统设置"
+            class="h-8 w-8 rounded-lg hover:bg-[#232327] text-[#A1A1AA] hover:text-white flex items-center justify-center transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="15" y1="3" x2="15" y2="21" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Canvas: Switches between Centered Empty State and Active Chat State -->
+      <div id="workspace-body" class="flex-1 flex flex-col justify-center overflow-hidden">
+        <!-- Conversation Scroll Area (hidden while empty) -->
+        <div id="chat-scroll" class="hidden flex-1 overflow-y-auto px-4 py-4 select-text">
+          <div id="messages-list" class="max-w-3xl mx-auto space-y-6 pb-4"></div>
+        </div>
+
+        <!-- Centered Hero Logo (shown in empty state, matching reference screenshot) -->
+        <div id="empty-hero" class="px-4 mb-6 text-center">
+          <div class="inline-flex items-center justify-center gap-3">
+            <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="12,2.5 21,18.5 3,18.5" stroke-linejoin="round" />
+              <circle cx="12" cy="13.5" r="2.3" fill="currentColor" />
+            </svg>
+            <h1 class="text-3xl font-semibold tracking-tight text-white">Tri-Code</h1>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#27272D] text-[#A1A1AA] border border-[#34343C]">
+              异构协同
+            </span>
+          </div>
+        </div>
+
+        <!-- Composer Wrapper (centered in empty state, anchored at bottom when chatting) -->
+        <div id="composer-wrap" class="w-full px-4 pb-6 shrink-0">
+          <div class="max-w-3xl mx-auto relative">
+            <!-- Above-Input Compact Selectors (just like screenshot's 默认工作区 / 标准模式) -->
+            <div class="flex flex-wrap items-center gap-3 mb-2.5 px-1 text-xs text-[#A1A1AA]">
+              <!-- Mode Toggle -->
+              <div class="inline-flex items-center gap-1 bg-[#1C1C20] border border-[#2C2C32] rounded-lg p-0.5">
+                <button id="btn-mode-eco" type="button"
+                  class="px-2.5 py-1 rounded-md bg-[#2E2E35] text-white font-medium transition-colors">
+                  Eco 模式
+                </button>
+                <button id="btn-mode-deep" type="button"
+                  class="px-2.5 py-1 rounded-md text-[#9CA3AF] hover:text-white transition-colors">
+                  Deep 模式
+                </button>
+              </div>
+
+              <!-- Memory Gate Toggle -->
+              <div class="inline-flex items-center gap-1 bg-[#1C1C20] border border-[#2C2C32] rounded-lg p-0.5">
+                <span class="px-1.5 text-[11px] text-[#71717A]">记忆</span>
+                <button type="button" data-mem="auto"
+                  class="mem-btn px-2 py-1 rounded-md bg-[#2E2E35] text-white font-medium">自动</button>
+                <button type="button" data-mem="force"
+                  class="mem-btn px-2 py-1 rounded-md text-[#9CA3AF] hover:text-white">强制记录</button>
+                <button type="button" data-mem="off"
+                  class="mem-btn px-2 py-1 rounded-md text-[#9CA3AF] hover:text-white">跳过记录</button>
+              </div>
+            </div>
+
+            <!-- Slash Command Plugin Dropdown -->
+            <div id="plugin-autocomplete"
+              class="hidden absolute bottom-full left-0 mb-2 w-full max-w-md bg-[#1F1F23] border border-[#323238] rounded-xl shadow-2xl overflow-hidden z-30">
+              <div class="px-3 py-1.5 text-[11px] font-medium text-[#8E8E93] border-b border-[#2C2C32] bg-[#19191C]">
+                可用声明式插件（输入 / 过滤）
+              </div>
+              <div id="plugin-autocomplete-list" class="max-h-52 overflow-y-auto divide-y divide-[#2A2A30]"></div>
+            </div>
+
+            <!-- Floating Rounded Input Card -->
+            <div class="rounded-2xl bg-[#222226] border border-[#323238] focus-within:border-[#4B6BFD]/70 transition-colors px-4 pt-3.5 pb-2.5 shadow-lg">
+              <textarea id="chat-input" rows="2" placeholder="描述你想要学习或解决的问题，/ 调用声明式插件..."
+                class="w-full resize-none outline-none text-[14px] text-[#F4F4F5] placeholder-[#6E6E77] max-h-44 leading-6 bg-transparent select-text"></textarea>
+
+              <div class="mt-2 flex items-center justify-between gap-2">
+                <!-- Bottom-left inside card -->
+                <div class="flex items-center gap-2">
+                  <button id="btn-slash-trigger" type="button" title="插入声明式插件命令"
+                    class="w-7 h-7 rounded-full bg-[#2C2C32] hover:bg-[#383840] text-[#D4D4D8] flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </button>
+                  <button id="btn-inline-key" type="button"
+                    class="h-7 px-2.5 rounded-lg hover:bg-[#2C2C32] text-xs text-[#A1A1AA] hover:text-white flex items-center gap-1.5 transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    <span id="inline-key-status">点击配置 API 密钥</span>
+                  </button>
+                </div>
+
+                <!-- Bottom-right inside card -->
+                <div class="flex items-center gap-2.5">
+                  <button id="btn-model-pill" type="button" title="切换三核模型映射"
+                    class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-[#2C2C32] text-xs text-[#A1A1AA] hover:text-white transition-colors">
+                    <span class="px-1.5 py-0.5 rounded bg-[#2A3459] text-[#93B4FF] text-[10px] font-mono">3-CORE</span>
+                    <span id="active-model-label" class="font-mono text-[11px] max-w-[180px] truncate">deepseek-chat</span>
+                  </button>
+                  <button id="btn-send" type="button" title="发送 (Enter)"
+                    class="w-8 h-8 rounded-full bg-[#4B6BFD] hover:bg-[#5B78FF] disabled:bg-[#323440] disabled:text-[#6E6E77] text-white flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <line x1="12" y1="19" x2="12" y2="5" />
+                      <polyline points="5 12 12 5 19 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subtle Quick-Test Chips (only in empty state) -->
+            <div id="empty-chips" class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+              <button type="button" class="quick-chip px-3 py-1.5 rounded-full bg-[#1C1C20] hover:bg-[#26262C] border border-[#2C2C32] text-[#A1A1AA] hover:text-white transition-colors"
+                data-prompt="/cpp-debug 请帮我排查这段 C++ 链表反转代码为何出现段错误：while(cur->next != nullptr) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }">
+                /cpp-debug C++ 指针段错误排查
+              </button>
+              <button type="button" class="quick-chip px-3 py-1.5 rounded-full bg-[#1C1C20] hover:bg-[#26262C] border border-[#2C2C32] text-[#A1A1AA] hover:text-white transition-colors"
+                data-prompt="/math-step 请分步证明：实对称矩阵对应于不同特征值的特征向量必正交。">
+                /math-step 线性代数定理推导
+              </button>
+              <button type="button" class="quick-chip px-3 py-1.5 rounded-full bg-[#1C1C20] hover:bg-[#26262C] border border-[#2C2C32] text-[#A1A1AA] hover:text-white transition-colors"
+                data-prompt="/paper-polish 本文提出了一种多核异构路由方法，能省钱，效果也不错，实验证明在大学助学场景里很好用。">
+                /paper-polish 学术论文润色
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Reserved Companion Extension Slot (Hidden in v1) -->
+    <div id="companion-slot" class="hidden"></div>
+
+    <!-- Collapsible Right Settings Drawer (系统设置) -->
+    <aside id="settings-drawer"
+      class="hidden w-full sm:w-[400px] border-l border-[#262629] bg-[#1B1B1D] flex flex-col shrink-0 z-30 absolute sm:static inset-y-0 right-0 shadow-2xl select-text">
+      <div class="h-12 px-4 border-b border-[#262629] flex items-center justify-between shrink-0">
+        <h2 class="text-sm font-semibold text-white">系统设置</h2>
+        <button id="btn-close-settings" type="button"
+          class="h-7 w-7 rounded-md hover:bg-[#2A2A2E] flex items-center justify-center text-[#A1A1AA] hover:text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 4 Settings Tabs -->
+      <div class="grid grid-cols-4 border-b border-[#262629] text-xs font-medium bg-[#18181A] shrink-0">
+        <button type="button" data-tab="billing" class="drawer-tab py-2.5 border-b-2 border-[#4B6BFD] text-white bg-[#1B1B1D]">模型与成本</button>
+        <button type="button" data-tab="weights" class="drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white">路由权重</button>
+        <button type="button" data-tab="memory" class="drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white">上下文状态</button>
+        <button type="button" data-tab="plugins" class="drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white">扩展插件</button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-4 text-xs text-[#D4D4D8]">
+
+        <!-- Tab 1: 模型与成本 -->
+        <section id="panel-billing" class="drawer-panel space-y-4">
+          <div class="border border-[#2C2C32] bg-[#202024] rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-white">当前会话成本统计</span>
+              <button id="btn-refresh-billing" type="button" class="text-[#8E8E93] hover:text-white underline">刷新</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-2.5 rounded-lg bg-[#17171A] border border-[#2A2A30]">
+                <div class="text-[#8E8E93]">累计实际费用</div>
+                <div id="stat-cost-cny" class="mt-1 text-base font-semibold text-white">¥0.0000</div>
+                <div id="stat-cost-usd" class="text-[11px] text-[#71717A]">$0.000000 · 0 tok</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#17171A] border border-[#2A2A30]">
+                <div class="text-[#8E8E93]">对比单主核估算</div>
+                <div id="stat-saved-pct" class="mt-1 text-base font-semibold text-[#93B4FF]">0.0%</div>
+                <div id="stat-baseline-cny" class="text-[11px] text-[#71717A]">基准 ¥0.0000</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[#A1A1AA] pt-1">
+              <span>跳过主核次数（Eco 快车道）</span>
+              <span id="stat-main-skipped" class="font-semibold text-white">0 次</span>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[#8E8E93] mb-1.5">
+                <span>各角色成本占比</span>
+                <span id="stat-total-calls">0 次调用</span>
+              </div>
+              <div id="role-cost-bars" class="space-y-2">
+                <div class="text-[#71717A]">暂无调用记录</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-[#2C2C32] bg-[#202024] rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-white">三核模型映射配置</span>
+              <button id="btn-open-key-modal-drawer" type="button" class="text-[#93B4FF] hover:underline">配置 API 密钥</button>
+            </div>
+            <p class="text-[11px] text-[#8E8E93]">格式：<code>&lt;provider&gt;:&lt;model_name&gt;</code>，可从预设选择或输入自定义模型。</p>
+            <datalist id="model-presets"></datalist>
+
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-[#A1A1AA] mb-1">主核（main）</label>
+                <input id="cfg-main" list="model-presets" type="text"
+                  class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[#A1A1AA] mb-1">副核 A（sub_a）</label>
+                <input id="cfg-sub-a" list="model-presets" type="text"
+                  class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[#A1A1AA] mb-1">副核 B（sub_b）</label>
+                <input id="cfg-sub-b" list="model-presets" type="text"
+                  class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-xs text-white" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span id="cfg-status" class="text-[11px] text-[#93B4FF]"></span>
+              <button id="btn-save-config" type="button"
+                class="px-3 py-1.5 rounded-lg bg-[#4B6BFD] hover:bg-[#5B78FF] text-white font-medium">保存映射</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: 路由权重 -->
+        <section id="panel-weights" class="drawer-panel hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-white">分场景动态路由权重</span>
+            <button id="btn-refresh-weights" type="button" class="text-[#8E8E93] hover:text-white underline">刷新</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-sc="logic_code" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#4B6BFD] bg-[#4B6BFD]/20 text-white font-medium">代码逻辑</button>
+            <button type="button" data-sc="fact_analysis" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]">事实分析</button>
+            <button type="button" data-sc="creative_copy" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]">创意写作</button>
+            <button type="button" data-sc="general" class="sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]">通用问答</button>
+          </div>
+          <div id="weights-sliders" class="space-y-3"></div>
+          <p class="text-[11px] text-[#71717A] leading-5">
+            滞回规则：副核权重低于 30 进入休眠（Deep 模式跳过调用并记录节省）；权重回升至 40 以上、切换场景或冷却结束自动唤醒。勾选「锁定」后 EMA 更新将跳过该核。
+          </p>
+        </section>
+
+        <!-- Tab 3: 上下文状态 -->
+        <section id="panel-memory" class="drawer-panel hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-white">6 栏结构化热记忆（JSON）</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-refresh-memory" type="button" class="text-[#8E8E93] hover:text-white underline">刷新</button>
+              <button id="btn-save-memory" type="button" class="px-2.5 py-1 rounded-md bg-[#4B6BFD] text-white hover:bg-[#5B78FF]">保存</button>
+            </div>
+          </div>
+          <textarea id="memory-editor" rows="18"
+            class="w-full p-2.5 bg-[#151518] border border-[#323238] rounded-xl font-mono text-[11px] leading-5 text-[#E4E4E7] outline-none focus:border-[#4B6BFD]"></textarea>
+          <div id="memory-status" class="text-[11px] text-[#93B4FF]"></div>
+        </section>
+
+        <!-- Tab 4: 扩展插件 -->
+        <section id="panel-plugins" class="drawer-panel hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-white">已安装声明式插件</span>
+            <label class="cursor-pointer text-[#93B4FF] hover:underline">
+              导入 JSON
+              <input id="plugin-json-file" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <div id="plugins-list" class="space-y-2"></div>
+
+          <div class="border-t border-[#2C2C32] pt-3 space-y-2.5">
+            <div class="font-semibold text-white">新增声明式插件</div>
+            <input id="pl-name" type="text" placeholder="插件名称（如：英语四六级批改）"
+              class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="pl-cmd" type="text" placeholder="命令（如：/cet-check）"
+                class="px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] font-mono text-white" />
+              <select id="pl-mode" class="px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white">
+                <option value="eco">默认 Eco 模式</option>
+                <option value="deep">默认 Deep 模式</option>
+              </select>
+            </div>
+            <input id="pl-desc" type="text" placeholder="简短功能描述"
+              class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white" />
+            <textarea id="pl-prompt" rows="3" placeholder="系统提示词（严禁包含可执行脚本）"
+              class="w-full px-2.5 py-1.5 bg-[#161619] border border-[#323238] rounded-lg outline-none focus:border-[#4B6BFD] text-white"></textarea>
+            <div class="flex items-center justify-between">
+              <span id="pl-status" class="text-[11px] text-[#93B4FF]"></span>
+              <button id="btn-add-plugin" type="button"
+                class="px-3 py-1.5 rounded-lg bg-[#4B6BFD] hover:bg-[#5B78FF] text-white font-medium">添加插件</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- In-Page API Key Configuration Modal (No CLI Needed) -->
+  <div id="key-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-4 select-text">
+    <div class="w-full max-w-md rounded-2xl bg-[#1E1E22] border border-[#323238] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#2C2C32] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-white">配置模型 API 密钥</h3>
+          <p class="text-[11px] text-[#8E8E93] mt-0.5">保存后立即生效并写入本地 .env，无需在命令行配置</p>
+        </div>
+        <button id="btn-close-key-modal" type="button" class="text-[#8E8E93] hover:text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <!-- Provider Selector -->
+        <div>
+          <label class="block text-[#A1A1AA] mb-1.5">选择模型厂商</label>
+          <div id="provider-pills" class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-prov="deepseek" class="prov-pill py-1.5 rounded-lg border border-[#4B6BFD] bg-[#4B6BFD]/20 text-white font-medium">DeepSeek</button>
+            <button type="button" data-prov="openai" class="prov-pill py-1.5 rounded-lg border border-[#323238] text-[#A1A1AA] hover:text-white">OpenAI / 中转</button>
+            <button type="button" data-prov="qwen" class="prov-pill py-1.5 rounded-lg border border-[#323238] text-[#A1A1AA] hover:text-white">通义千问</button>
+            <button type="button" data-prov="kimi" class="prov-pill py-1.5 rounded-lg border border-[#323238] text-[#A1A1AA] hover:text-white">Kimi</button>
+            <button type="button" data-prov="gemini" class="prov-pill py-1.5 rounded-lg border border-[#323238] text-[#A1A1AA] hover:text-white">Gemini</button>
+          </div>
+        </div>
+
+        <!-- Current Key Status -->
+        <div id="modal-key-current" class="px-3 py-2 rounded-lg bg-[#161619] border border-[#2C2C32] flex items-center justify-between text-[11px]">
+          <span class="text-[#8E8E93]">当前状态</span>
+          <span id="modal-key-masked" class="font-mono text-amber-400">未配置</span>
+        </div>
+
+        <!-- API Key Input -->
+        <div>
+          <label class="block text-[#A1A1AA] mb-1.5">API Key</label>
+          <div class="relative">
+            <input id="modal-api-key" type="password" placeholder="粘贴你的 sk-... 密钥"
+              class="w-full pl-3 pr-14 py-2 bg-[#151518] border border-[#34343B] rounded-lg outline-none focus:border-[#4B6BFD] text-white font-mono text-xs" />
+            <button id="btn-toggle-key-vis" type="button"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#8E8E93] hover:text-white">显示</button>
+          </div>
+        </div>
+
+        <!-- Optional Base URL -->
+        <div>
+          <label class="block text-[#A1A1AA] mb-1.5">API Base URL（可选，支持中转站覆盖）</label>
+          <input id="modal-base-url" type="text"
+            class="w-full px-3 py-2 bg-[#151518] border border-[#34343B] rounded-lg outline-none focus:border-[#4B6BFD] text-white font-mono text-xs" />
+        </div>
+
+        <!-- Auto Map Models -->
+        <label class="flex items-start gap-2 cursor-pointer text-[#D4D4D8]">
+          <input id="modal-auto-map" type="checkbox" checked class="mt-0.5 accent-[#4B6BFD]" />
+          <span class="leading-5">自动将三核（主核 / 副核 A / 副核 B）映射到当前厂商默认模型，仅填一个密钥即可直接运行</span>
+        </label>
+
+        <div id="modal-key-msg" class="text-[11px] min-h-[16px] text-[#93B4FF]"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-cancel-key-modal" type="button"
+            class="px-3.5 py-2 rounded-lg border border-[#34343B] text-[#A1A1AA] hover:text-white">取消</button>
+          <button id="btn-save-api-key" type="button"
+            class="px-4 py-2 rounded-lg bg-[#4B6BFD] hover:bg-[#5B78FF] text-white font-medium">保存并启用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Reserved Extension EventBus
+    // =========================================================================
+    window.TriCoreEventBus = (() => {
+      const target = new EventTarget();
+      return {
+        on(type, handler) {
+          target.addEventListener(type, (e) => handler(e.detail));
+        },
+        emit(type, detail) {
+          target.dispatchEvent(new CustomEvent(type, { detail }));
+        },
+      };
+    })();
+
+    // =========================================================================
+    // App State
+    // =========================================================================
+    const state = {
+      sessionId: localStorage.getItem("tricore_session_id") || createSessionId(),
+      mode: "eco",
+      memoryPolicy: "auto",
+      streaming: false,
+      activeScenario: "logic_code",
+      weightsCache: null,
+      plugins: [],
+      keyStatus: { any_configured: false, providers: {} },
+      selectedProvider: "deepseek",
+      hasMessages: false,
+    };
+
+    function createSessionId() {
+      const id = "s-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("tricore_session_id", id);
+      return id;
+    }
+
+    const ROUTE_LABELS = {
+      fast_path_sub_a: "Eco 快车道",
+      skeleton_fill: "主核骨架 + 副核扩写",
+      main_fallback: "主核保底",
+      deep_parallel: "Deep 并发会诊",
+    };
+
+    const CORE_LABELS = {
+      main: "主核 (main)",
+      sub_a: "副核 A (sub_a)",
+      sub_b: "副核 B (sub_b)",
+    };
+
+    const ROLE_LABELS = {
+      preprocess: "前置路由",
+      main: "主核",
+      sub_a: "副核 A",
+      sub_b: "副核 B",
+      historian: "记忆整理",
+    };
+
+    const PROVIDER_NAMES = {
+      deepseek: "DeepSeek",
+      openai: "OpenAI",
+      qwen: "通义千问",
+      kimi: "Kimi",
+      gemini: "Gemini",
+    };
+
+    // =========================================================================
+    // Safe Markdown Renderer
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return "";
+      const codeBlocks = [];
+      let text = String(md).replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre><code>${escapeHtml(code.trimEnd())}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      text = escapeHtml(text);
+      text = text.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+      text = text.replace(/\*\*([^*]+)\*\*/g, "<strong class='text-white font-semibold'>$1</strong>");
+      text = text.replace(/^### (.+)$/gm, "<h4 class='font-semibold text-white mt-3 mb-1'>$1</h4>");
+      text = text.replace(/^## (.+)$/gm, "<h3 class='font-semibold text-white text-[15px] mt-3 mb-1'>$1</h3>");
+      text = text.replace(/^# (.+)$/gm, "<h2 class='font-semibold text-white text-base mt-3 mb-1'>$1</h2>");
+
+      const lines = text.split("\n");
+      const out = [];
+      let inList = false;
+      for (const line of lines) {
+        if (/^\s*[-*]\s+/.test(line)) {
+          if (!inList) { out.push("<ul>"); inList = true; }
+          out.push(`<li>${line.replace(/^\s*[-*]\s+/, "")}</li>`);
+        } else {
+          if (inList) { out.push("</ul>"); inList = false; }
+          if (line.trim() === "") {
+            out.push("");
+          } else if (line.startsWith("<h") || line.startsWith("@@CODEBLOCK_")) {
+            out.push(line);
+          } else {
+            out.push(`<p>${line}</p>`);
+          }
+        }
+      }
+      if (inList) out.push("</ul>");
+
+      let html = out.join("\n");
+      codeBlocks.forEach((block, idx) => {
+        html = html.replace(`@@CODEBLOCK_${idx}@@`, block);
+      });
+      return html;
+    }
+
+    // =========================================================================
+    // DOM References
+    // =========================================================================
+    const elSidebar = document.getElementById("left-sidebar");
+    const elWorkspaceBody = document.getElementById("workspace-body");
+    const elEmptyHero = document.getElementById("empty-hero");
+    const elEmptyChips = document.getElementById("empty-chips");
+    const elChatScroll = document.getElementById("chat-scroll");
+    const elMessagesList = document.getElementById("messages-list");
+    const elInput = document.getElementById("chat-input");
+    const elBtnSend = document.getElementById("btn-send");
+    const elDrawer = document.getElementById("settings-drawer");
+    const elAutocomplete = document.getElementById("plugin-autocomplete");
+    const elAutocompleteList = document.getElementById("plugin-autocomplete-list");
+    const elKeyModal = document.getElementById("key-modal");
+
+    function setChatViewActive(active) {
+      state.hasMessages = active;
+      if (active) {
+        elWorkspaceBody.classList.remove("justify-center");
+        elEmptyHero.classList.add("hidden");
+        elEmptyChips.classList.add("hidden");
+        elChatScroll.classList.remove("hidden");
+      } else {
+        elWorkspaceBody.classList.add("justify-center");
+        elEmptyHero.classList.remove("hidden");
+        elEmptyChips.classList.remove("hidden");
+        elChatScroll.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // API Key Configuration Modal (In-Page)
+    // =========================================================================
+    async function loadKeyStatus() {
+      const resp = await fetch("/api/keys");
+      if (!resp.ok) return;
+      state.keyStatus = await resp.json();
+
+      const configuredProviders = Object.entries(state.keyStatus.providers || {})
+        .filter(([, v]) => v.configured)
+        .map(([k]) => PROVIDER_NAMES[k] || k);
+
+      const ready = state.keyStatus.any_configured;
+      const dotClass = ready ? "bg-emerald-400" : "bg-amber-400";
+
+      document.getElementById("sidebar-key-dot").className = `w-2 h-2 rounded-full ${dotClass} shrink-0`;
+      document.getElementById("top-key-dot").className = `w-1.5 h-1.5 rounded-full ${dotClass}`;
+
+      if (ready) {
+        const label = configuredProviders.slice(0, 2).join(" / ") + " 已就绪";
+        document.getElementById("sidebar-key-label").textContent = label;
+        document.getElementById("top-key-text").textContent = "API 已就绪";
+        document.getElementById("inline-key-status").textContent = label;
+      } else {
+        document.getElementById("sidebar-key-label").textContent = "配置 API 密钥";
+        document.getElementById("top-key-text").textContent = "配置 API 密钥";
+        document.getElementById("inline-key-status").textContent = "未配置 API 密钥（点击输入）";
+      }
+
+      syncKeyModalFields();
+    }
+
+    function syncKeyModalFields() {
+      const info = (state.keyStatus.providers || {})[state.selectedProvider];
+      const maskedEl = document.getElementById("modal-key-masked");
+      const baseInput = document.getElementById("modal-base-url");
+      if (info && info.configured) {
+        maskedEl.textContent = `已配置 (${info.masked_key})`;
+        maskedEl.className = "font-mono text-emerald-400";
+      } else {
+        maskedEl.textContent = "未配置";
+        maskedEl.className = "font-mono text-amber-400";
+      }
+      baseInput.value = (info && info.base_url) || "";
+    }
+
+    function openKeyModal(noticeMsg = "") {
+      document.getElementById("modal-api-key").value = "";
+      document.getElementById("modal-key-msg").textContent = noticeMsg;
+      syncKeyModalFields();
+      elKeyModal.classList.remove("hidden");
+      setTimeout(() => document.getElementById("modal-api-key").focus(), 50);
+    }
+
+    function closeKeyModal() {
+      elKeyModal.classList.add("hidden");
+    }
+
+    document.getElementById("btn-open-key-modal-sidebar").addEventListener("click", () => openKeyModal());
+    document.getElementById("btn-open-key-modal-top").addEventListener("click", () => openKeyModal());
+    document.getElementById("btn-inline-key").addEventListener("click", () => openKeyModal());
+    document.getElementById("btn-open-key-modal-drawer").addEventListener("click", () => openKeyModal());
+    document.getElementById("btn-close-key-modal").addEventListener("click", closeKeyModal);
+    document.getElementById("btn-cancel-key-modal").addEventListener("click", closeKeyModal);
+
+    document.querySelectorAll(".prov-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        state.selectedProvider = pill.dataset.prov;
+        document.querySelectorAll(".prov-pill").forEach((p) => {
+          const active = p.dataset.prov === state.selectedProvider;
+          p.className = active
+            ? "prov-pill py-1.5 rounded-lg border border-[#4B6BFD] bg-[#4B6BFD]/20 text-white font-medium"
+            : "prov-pill py-1.5 rounded-lg border border-[#323238] text-[#A1A1AA] hover:text-white";
+        });
+        syncKeyModalFields();
+      });
+    });
+
+    document.getElementById("btn-toggle-key-vis").addEventListener("click", (e) => {
+      const inp = document.getElementById("modal-api-key");
+      const hidden = inp.type === "password";
+      inp.type = hidden ? "text" : "password";
+      e.target.textContent = hidden ? "隐藏" : "显示";
+    });
+
+    document.getElementById("btn-save-api-key").addEventListener("click", async () => {
+      const apiKey = document.getElementById("modal-api-key").value.trim();
+      const baseUrl = document.getElementById("modal-base-url").value.trim();
+      const autoMap = document.getElementById("modal-auto-map").checked;
+      const msgEl = document.getElementById("modal-key-msg");
+
+      if (!apiKey) {
+        msgEl.textContent = "请输入 API Key";
+        return;
+      }
+
+      msgEl.textContent = "正在保存...";
+      const resp = await fetch("/api/keys", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: state.selectedProvider,
+          api_key: apiKey,
+          base_url: baseUrl || null,
+          session_id: state.sessionId,
+          auto_map_models: autoMap,
+        }),
+      });
+
+      if (resp.ok) {
+        const res = await resp.json();
+        await loadKeyStatus();
+        await loadConfig();
+        if (res.applied_model_map) {
+          window.TriCoreEventBus.emit("model_map", res.applied_model_map);
+        }
+        msgEl.textContent = "保存成功，已立即生效！";
+        setTimeout(closeKeyModal, 500);
+      } else {
+        const err = await resp.json().catch(() => ({}));
+        msgEl.textContent = err.detail || "保存失败，请检查输入";
+      }
+    });
+
+    // =========================================================================
+    // Mode, Memory, Sidebar & Drawer Controls
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+      const ecoBtn = document.getElementById("btn-mode-eco");
+      const deepBtn = document.getElementById("btn-mode-deep");
+      if (mode === "eco") {
+        ecoBtn.className = "px-2.5 py-1 rounded-md bg-[#2E2E35] text-white font-medium transition-colors";
+        deepBtn.className = "px-2.5 py-1 rounded-md text-[#9CA3AF] hover:text-white transition-colors";
+      } else {
+        deepBtn.className = "px-2.5 py-1 rounded-md bg-[#2E2E35] text-white font-medium transition-colors";
+        ecoBtn.className = "px-2.5 py-1 rounded-md text-[#9CA3AF] hover:text-white transition-colors";
+      }
+    }
+
+    document.getElementById("btn-mode-eco").addEventListener("click", () => setMode("eco"));
+    document.getElementById("btn-mode-deep").addEventListener("click", () => setMode("deep"));
+
+    document.querySelectorAll(".mem-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.memoryPolicy = btn.dataset.mem;
+        document.querySelectorAll(".mem-btn").forEach((b) => {
+          const active = b.dataset.mem === state.memoryPolicy;
+          b.className = active
+            ? "mem-btn px-2 py-1 rounded-md bg-[#2E2E35] text-white font-medium"
+            : "mem-btn px-2 py-1 rounded-md text-[#9CA3AF] hover:text-white";
+        });
+      });
+    });
+
+    document.getElementById("btn-toggle-sidebar").addEventListener("click", () => {
+      elSidebar.classList.toggle("hidden");
+    });
+
+    function openDrawerTab(tabName) {
+      elDrawer.classList.remove("hidden");
+      document.querySelectorAll(".drawer-tab").forEach((t) => {
+        const active = t.dataset.tab === tabName;
+        t.className = active
+          ? "drawer-tab py-2.5 border-b-2 border-[#4B6BFD] text-white bg-[#1B1B1D]"
+          : "drawer-tab py-2.5 border-b-2 border-transparent text-[#8E8E93] hover:text-white";
+      });
+      document.querySelectorAll(".drawer-panel").forEach((p) => {
+        p.classList.toggle("hidden", p.id !== `panel-${tabName}`);
+      });
+      refreshAllDrawerData();
+    }
+
+    document.getElementById("btn-open-settings").addEventListener("click", () => {
+      if (elDrawer.classList.contains("hidden")) {
+        openDrawerTab("billing");
+      } else {
+        elDrawer.classList.add("hidden");
+      }
+    });
+    document.getElementById("btn-close-settings").addEventListener("click", () => elDrawer.classList.add("hidden"));
+    document.getElementById("btn-model-pill").addEventListener("click", () => openDrawerTab("billing"));
+
+    document.querySelectorAll(".nav-shortcut").forEach((btn) => {
+      btn.addEventListener("click", () => openDrawerTab(btn.dataset.openTab));
+    });
+    document.querySelectorAll(".drawer-tab").forEach((tab) => {
+      tab.addEventListener("click", () => openDrawerTab(tab.dataset.tab));
+    });
+
+    // =========================================================================
+    // Sessions List & Switching
+    // =========================================================================
+    async function loadSessionsList() {
+      const resp = await fetch("/api/sessions");
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const sessions = data.sessions || [];
+      const listEl = document.getElementById("sessions-list");
+
+      const hasCurrent = sessions.some((s) => s.session_id === state.sessionId);
+      const merged = hasCurrent
+        ? sessions
+        : [{ session_id: state.sessionId, title: "新会话", turn_count: 0 }, ...sessions];
+
+      listEl.innerHTML = merged
+        .map((s) => {
+          const active = s.session_id === state.sessionId;
+          return `
+            <button type="button" data-sid="${escapeHtml(s.session_id)}"
+              class="session-item w-full text-left px-3 py-2 rounded-lg text-[13px] truncate transition-colors ${
+                active ? "bg-[#2A2A2E] text-white font-medium" : "text-[#A1A1AA] hover:bg-[#232327] hover:text-white"
+              }">
+              ${escapeHtml(s.title)}
+            </button>`;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".session-item").forEach((btn) => {
+        btn.addEventListener("click", () => switchSession(btn.dataset.sid));
+      });
+    }
+
+    async function switchSession(sessionId) {
+      if (state.streaming) return;
+      state.sessionId = sessionId;
+      localStorage.setItem("tricore_session_id", sessionId);
+      elMessagesList.innerHTML = "";
+
+      const resp = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/turns`);
+      if (resp.ok) {
+        const data = await resp.json();
+        const turns = data.turns || [];
+        if (turns.length > 0) {
+          setChatViewActive(true);
+          for (const t of turns) {
+            appendUserBubble(t.user_message);
+            const ui = createAssistantBubble();
+            ui.statusLine.classList.add("hidden");
+            ui.body.innerHTML = renderMarkdown(t.main_answer);
+            ui.metaBar.innerHTML = `
+              <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">${escapeHtml(ROUTE_LABELS[t.route] || t.route)}</span>
+              <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">场景: ${escapeHtml(t.scenario)}</span>
+              <span class="text-[#71717A] ml-1">第 ${t.turn_id} 轮</span>
+            `;
+            ui.metaBar.classList.remove("hidden");
+          }
+          scrollToBottom();
+        } else {
+          setChatViewActive(false);
+        }
+      } else {
+        setChatViewActive(false);
+      }
+      loadSessionsList();
+      refreshAllDrawerData();
+    }
+
+    document.getElementById("btn-new-session").addEventListener("click", () => {
+      if (state.streaming) return;
+      state.sessionId = createSessionId();
+      elMessagesList.innerHTML = "";
+      setChatViewActive(false);
+      loadSessionsList();
+      refreshAllDrawerData();
+    });
+    document.getElementById("btn-refresh-sessions").addEventListener("click", loadSessionsList);
+
+    // Quick-test chips
+    document.querySelectorAll(".quick-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        elInput.value = chip.dataset.prompt;
+        autoResizeInput();
+        sendMessage();
+      });
+    });
+
+    // =========================================================================
+    // Slash Command Plugin Autocomplete
+    // =========================================================================
+    function updatePluginAutocomplete() {
+      const val = elInput.value;
+      if (!val.startsWith("/") || val.includes(" ")) {
+        elAutocomplete.classList.add("hidden");
+        return;
+      }
+      const query = val.toLowerCase();
+      const matches = state.plugins.filter((p) => p.enabled && p.command.toLowerCase().startsWith(query));
+      if (!matches.length) {
+        elAutocomplete.classList.add("hidden");
+        return;
+      }
+      elAutocompleteList.innerHTML = matches
+        .map(
+          (p) => `
+          <button type="button" data-cmd="${escapeHtml(p.command)}"
+            class="ac-item w-full text-left px-3 py-2 hover:bg-[#28282E] flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-mono font-semibold text-white">${escapeHtml(p.command)} <span class="font-sans font-normal text-[#A1A1AA]">· ${escapeHtml(p.name)}</span></div>
+              <div class="text-[11px] text-[#71717A] mt-0.5">${escapeHtml(p.description)}</div>
+            </div>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#2B2B32] text-[#A1A1AA] shrink-0">${p.default_mode.toUpperCase()}</span>
+          </button>`
+        )
+        .join("");
+      elAutocomplete.classList.remove("hidden");
+
+      elAutocompleteList.querySelectorAll(".ac-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          elInput.value = item.dataset.cmd + " ";
+          elAutocomplete.classList.add("hidden");
+          elInput.focus();
+          autoResizeInput();
+        });
+      });
+    }
+
+    document.getElementById("btn-slash-trigger").addEventListener("click", () => {
+      if (!elInput.value.startsWith("/")) {
+        elInput.value = "/" + elInput.value;
+      }
+      elInput.focus();
+      updatePluginAutocomplete();
+    });
+
+    function autoResizeInput() {
+      elInput.style.height = "auto";
+      elInput.style.height = Math.min(elInput.scrollHeight, 176) + "px";
+    }
+
+    elInput.addEventListener("input", () => {
+      autoResizeInput();
+      updatePluginAutocomplete();
+    });
+
+    elInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        elAutocomplete.classList.add("hidden");
+        sendMessage();
+      }
+    });
+    elBtnSend.addEventListener("click", sendMessage);
+
+    // =========================================================================
+    // SSE Chat Streaming
+    // =========================================================================
+    function appendUserBubble(text) {
+      setChatViewActive(true);
+      const wrap = document.createElement("div");
+      wrap.className = "flex justify-end";
+      wrap.innerHTML = `<div class="max-w-[82%] rounded-2xl bg-[#27272C] border border-[#34343B] text-[#F4F4F5] px-4 py-2.5 text-sm leading-6 whitespace-pre-wrap">${escapeHtml(text)}</div>`;
+      elMessagesList.appendChild(wrap);
+      scrollToBottom();
+    }
+
+    function createAssistantBubble() {
+      const wrap = document.createElement("div");
+      wrap.className = "space-y-1.5";
+      wrap.innerHTML = `
+        <div class="status-line text-[11px] text-[#8E8E93] flex items-center gap-1.5">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#4B6BFD] animate-pulse"></span>
+          <span class="status-text">正在连接三核编排器...</span>
+        </div>
+        <div class="prose-body text-sm text-[#E4E4E7]"></div>
+        <div class="meta-bar hidden pt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#8E8E93]"></div>
+      `;
+      elMessagesList.appendChild(wrap);
+      scrollToBottom();
+      return {
+        wrap,
+        statusLine: wrap.querySelector(".status-line"),
+        statusText: wrap.querySelector(".status-text"),
+        body: wrap.querySelector(".prose-body"),
+        metaBar: wrap.querySelector(".meta-bar"),
+      };
+    }
+
+    function scrollToBottom() {
+      elChatScroll.scrollTop = elChatScroll.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const text = elInput.value.trim();
+      if (!text || state.streaming) return;
+
+      // Prompt user to enter API key directly in web UI if none is configured yet
+      if (!state.keyStatus.any_configured) {
+        openKeyModal("请先在下方填入至少一个厂商的 API 密钥，保存后即可直接对话。");
+        return;
+      }
+
+      state.streaming = true;
+      elBtnSend.disabled = true;
+      elInput.value = "";
+      autoResizeInput();
+      elAutocomplete.classList.add("hidden");
+
+      appendUserBubble(text);
+      const ui = createAssistantBubble();
+      let fullText = "";
+
+      try {
+        const resp = await fetch(`/api/sessions/${encodeURIComponent(state.sessionId)}/chat/stream`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            mode: state.mode,
+            memory_policy: state.memoryPolicy,
+          }),
+        });
+
+        if (!resp.ok || !resp.body) {
+          throw new Error(`请求失败 (HTTP ${resp.status})`);
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop() || "";
+
+          for (const part of parts) {
+            const line = part.split("\n").find((l) => l.startsWith("data:"));
+            if (!line) continue;
+            const raw = line.slice(5).trim();
+            if (!raw) continue;
+
+            let evt;
+            try { evt = JSON.parse(raw); } catch { continue; }
+
+            if (evt.type === "status") {
+              ui.statusText.textContent = evt.detail || evt.stage;
+              window.TriCoreEventBus.emit("status", evt);
+            } else if (evt.type === "token") {
+              fullText += evt.content || "";
+              ui.body.innerHTML = renderMarkdown(fullText);
+              scrollToBottom();
+            } else if (evt.type === "done") {
+              ui.statusLine.classList.add("hidden");
+              const routeName = ROUTE_LABELS[evt.route] || evt.route;
+              const memLabel = evt.memory_written ? "已更新上下文" : "跳过记录";
+              ui.metaBar.innerHTML = `
+                <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">${escapeHtml(routeName)}</span>
+                <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">场景: ${escapeHtml(evt.scenario)}</span>
+                <span class="px-2 py-0.5 rounded-full border border-[#2F2F36] bg-[#1E1E22]">${memLabel}</span>
+                <span class="text-[#71717A] ml-1">第 ${evt.turn_id} 轮</span>
+              `;
+              ui.metaBar.classList.remove("hidden");
+              window.TriCoreEventBus.emit("done", evt);
+              loadSessionsList();
+              refreshAllDrawerData();
+            } else if (evt.type === "error") {
+              ui.statusLine.classList.add("hidden");
+              ui.body.innerHTML = `
+                <div class="p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 text-xs space-y-2">
+                  <div>${escapeHtml(evt.message || "未知错误")}</div>
+                  <button type="button" onclick="openKeyModal()" class="underline text-[#93B4FF]">检查或更新 API 密钥</button>
+                </div>`;
+            }
+          }
+        }
+      } catch (err) {
+        ui.statusLine.classList.add("hidden");
+        ui.body.innerHTML = `<div class="p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-300 text-xs">${escapeHtml(err.message)}</div>`;
+      } finally {
+        state.streaming = false;
+        elBtnSend.disabled = false;
+        elInput.focus();
+      }
+    }
+
+    // =========================================================================
+    // Drawer Data Loaders
+    // =========================================================================
+    async function loadBilling() {
+      const resp = await fetch(`/api/sessions/${encodeURIComponent(state.sessionId)}/billing?usd_to_cny=7.25`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const totals = data.totals || {};
+      const vs = data.vs_single_main || {};
+      const sleep = data.sleep_savings || {};
+
+      document.getElementById("stat-cost-cny").textContent = `¥${Number(totals.cost_cny || 0).toFixed(4)}`;
+      document.getElementById("stat-cost-usd").textContent = `$${Number(totals.cost_usd || 0).toFixed(6)} · ${totals.total_tokens || 0} tok`;
+      const pct = Number(vs.saved_percent || 0);
+      document.getElementById("stat-saved-pct").textContent = `${pct >= 0 ? "节省 " : "额外投入 "}${Math.abs(pct).toFixed(1)}%`;
+      document.getElementById("stat-baseline-cny").textContent = `单主核基准 ¥${Number(vs.baseline_cost_cny || 0).toFixed(4)}`;
+      document.getElementById("stat-main-skipped").textContent = `${sleep.main_skipped_calls || 0} 次`;
+      document.getElementById("stat-total-calls").textContent = `${totals.calls || 0} 次调用`;
+
+      const barsEl = document.getElementById("role-cost-bars");
+      const roles = Object.entries(data.by_role || {});
+      if (!roles.length) {
+        barsEl.innerHTML = `<div class="text-[#71717A]">暂无调用记录</div>`;
+        return;
+      }
+      const totalUsd = Number(totals.cost_usd || 0) || 1e-12;
+      barsEl.innerHTML = roles
+        .map(([role, info]) => {
+          const share = Math.min(100, Math.round((Number(info.cost_usd || 0) / totalUsd) * 100));
+          return `
+            <div>
+              <div class="flex justify-between text-[11px] text-[#A1A1AA] mb-0.5">
+                <span>${ROLE_LABELS[role] || role} (${info.calls}次)</span>
+                <span>¥${Number(info.cost_cny || 0).toFixed(4)} (${share}%)</span>
+              </div>
+              <div class="h-1.5 w-full bg-[#2A2A30] rounded-full overflow-hidden">
+                <div class="h-full bg-[#4B6BFD] rounded-full" style="width:${share}%"></div>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    async function loadConfig() {
+      const resp = await fetch(`/api/sessions/${encodeURIComponent(state.sessionId)}/config`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const presets = document.getElementById("model-presets");
+      presets.innerHTML = (data.available_models || [])
+        .map((m) => `<option value="${escapeHtml(m)}"></option>`)
+        .join("");
+      document.getElementById("cfg-main").value = data.model_map.main || "";
+      document.getElementById("cfg-sub-a").value = data.model_map.sub_a || "";
+      document.getElementById("cfg-sub-b").value = data.model_map.sub_b || "";
+      document.getElementById("active-model-label").textContent =
+        (data.model_map.main || "").split(":").pop() || "Tri-Core";
+    }
+
+    document.getElementById("btn-save-config").addEventListener("click", async () => {
+      const payload = {
+        main: document.getElementById("cfg-main").value.trim(),
+        sub_a: document.getElementById("cfg-sub-a").value.trim(),
+        sub_b: document.getElementById("cfg-sub-b").value.trim(),
+      };
+      const statusEl = document.getElementById("cfg-status");
+      const resp = await fetch(`/api/sessions/${encodeURIComponent(state.sessionId)}/config`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (resp.ok) {
+        const res = await resp.json();
+        statusEl.textContent = "已保存";
+        document.getElementById("active-model-label").textContent =
+          (res.model_map.main || "").split(":").pop() || "Tri-Core";
+        window.TriCoreEventBus.emit("model_map", res.model_map);
+        loadBilling();
+      } else {
+        statusEl.textContent = "保存失败，请检查格式";
+      }
+      setTimeout(() => (statusEl.textContent = ""), 2500);
+    });
+
+    async function loadWeights() {
+      const resp = await fetch(`/api/sessions/${encodeURIComponent(state.sessionId)}/weights`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      state.weightsCache = data.weights;
+      renderWeightSliders();
+    }
+
+    function renderWeightSliders() {
+      const container = document.getElementById("weights-sliders");
+      if (!state.weightsCache || !state.weightsCache.matrix) return;
+      const scMatrix = state.weightsCache.matrix[state.activeScenario] || {};
+
+      container.innerHTML = ["main", "sub_a", "sub_b"]
+        .map((core) => {
+          const item = scMatrix[core] || { current_weight: 70, locked: false, sleeping: false };
+          const badge = item.sleeping
+            ? `<span class="px-1.5 py-0.5 rounded bg-[#2D2D34] text-[#8E8E93] text-[10px]">休眠</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-[#4B6BFD]/25 text-[#93B4FF] text-[10px]">激活</span>`;
+          return `
+            <div class="p-3 rounded-xl border border-[#2C2C32] bg-[#202024] space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-medium text-white">${CORE_LABELS[core]}</span>
+                  ${badge}
+                </div>
+                <label class="inline-flex items-center gap-1 text-[#A1A1AA] cursor-pointer">
+                  <input type="checkbox" class="weight-lock accent-[#4B6BFD]" data-core="${core}" ${item.locked ? "checked" : ""} />
+                  <span>锁定</span>
+                </label>
+              </div>
+              <div class="flex items-center gap-3">
+                <input type="range" min="0" max="100" step="1" value="${Math.round(item.current_weight)}"
+                  class="weight-range flex-1 accent-[#4B6BFD]" data-core="${core}" />
+                <span class="weight-val w-10 text-right font-mono font-semibold text-white">${Number(item.current_weight).toFixed(1)}</span>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      container.querySelectorAll(".weight-range").forEach((slider) => {
+        slider.addEventListener("input", (e) => {
+          e.target.parentElement.querySelector(".weight-val").textContent = Number(e.target.value).toFixed(1);
+        });
+        slider.addEventListener("change", (e) => {
+          const core = e.target.dataset.core;
+          const lockEl = container.querySelector(`.weight-lock[data-core="${core}"]`);
+          patchWeight(state.activeScenario, core, Number(e.target.value), lockEl.checked);
+        });
+      });
+
+      container.querySelectorAll(".weight-lock").forEach((chk) => {
+        chk.addEventListener("change", (e) => {
+          const core = e.target.dataset.core;
+          const rangeEl = container.querySelector(`.weight-range[data-core="${core}"]`);
+          patchWeight(state.activeScenario, core, Number(rangeEl.value), e.target.checked);
+        });
+      });
+    }
+
+    async function patchWeight(scenario, core, weight, locked) {
+      const resp = await fetch(`/api/sessions/${encodeURIComponent(state.sessionId)}/weights`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenario, core, weight, locked }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        state.weightsCache = data.weights;
+        renderWeightSliders();
+      }
+    }
+
+    document.querySelectorAll(".sc-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeScenario = btn.dataset.sc;
+        document.querySelectorAll(".sc-tab").forEach((b) => {
+          const active = b.dataset.sc === state.activeScenario;
+          b.className = active
+            ? "sc-tab px-2.5 py-1.5 rounded-lg border border-[#4B6BFD] bg-[#4B6BFD]/20 text-white font-medium"
+            : "sc-tab px-2.5 py-1.5 rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:bg-[#26262B]";
+        });
+        renderWeightSliders();
+      });
+    });
+
+    async function loadMemory() {
+      const resp = await fetch(`/api/sessions/${encodeURIComponent(state.sessionId)}/memory`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      document.getElementById("memory-editor").value = JSON.stringify(data.memory, null, 2);
+    }
+
+    document.getElementById("btn-save-memory").addEventListener("click", async () => {
+      const statusEl = document.getElementById("memory-status");
+      let parsed;
+      try {
+        parsed = JSON.parse(document.getElementById("memory-editor").value);
+      } catch (err) {
+        statusEl.textContent = "JSON 格式错误：" + err.message;
+        return;
+      }
+      const resp = await fetch(`/api/sessions/${encodeURIComponent(state.sessionId)}/memory`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ memory: parsed }),
+      });
+      if (resp.ok) {
+        statusEl.textContent = "上下文热记忆已保存";
+      } else {
+        const err = await resp.json().catch(() => ({}));
+        statusEl.textContent = err.detail || "保存失败";
+      }
+      setTimeout(() => (statusEl.textContent = ""), 3000);
+    });
+
+    async function loadPlugins() {
+      const resp = await fetch("/api/plugins");
+      if (!resp.ok) return;
+      const data = await resp.json();
+      state.plugins = data.plugins || [];
+      const listEl = document.getElementById("plugins-list");
+      if (!state.plugins.length) {
+        listEl.innerHTML = `<div class="text-[#71717A]">暂无插件</div>`;
+        return;
+      }
+      listEl.innerHTML = state.plugins
+        .map(
+          (p) => `
+          <div class="p-2.5 rounded-xl border border-[#2C2C32] bg-[#202024] flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-medium text-white">
+                <span class="font-mono text-[#93B4FF]">${escapeHtml(p.command)}</span> · ${escapeHtml(p.name)}
+              </div>
+              <div class="text-[11px] text-[#8E8E93] mt-0.5">${escapeHtml(p.description)}</div>
+            </div>
+            <button type="button" data-id="${escapeHtml(p.plugin_id)}"
+              class="del-plugin text-[11px] text-[#71717A] hover:text-red-400 shrink-0">删除</button>
+          </div>`
+        )
+        .join("");
+
+      listEl.querySelectorAll(".del-plugin").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await fetch(`/api/plugins/${encodeURIComponent(btn.dataset.id)}`, { method: "DELETE" });
+          loadPlugins();
+        });
+      });
+    }
+
+    async function submitPluginPayload(payload) {
+      const statusEl = document.getElementById("pl-status");
+      const resp = await fetch("/api/plugins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (resp.ok) {
+        statusEl.textContent = "插件已添加";
+        loadPlugins();
+        return true;
+      } else {
+        const err = await resp.json().catch(() => ({}));
+        statusEl.textContent = typeof err.detail === "string" ? err.detail : "插件校验失败（仅允许声明式 JSON 字段）";
+        return false;
+      }
+    }
+
+    document.getElementById("btn-add-plugin").addEventListener("click", async () => {
+      const ok = await submitPluginPayload({
+        name: document.getElementById("pl-name").value.trim(),
+        command: document.getElementById("pl-cmd").value.trim(),
+        description: document.getElementById("pl-desc").value.trim(),
+        system_prompt: document.getElementById("pl-prompt").value.trim(),
+        default_mode: document.getElementById("pl-mode").value,
+        enabled: true,
+      });
+      if (ok) {
+        document.getElementById("pl-name").value = "";
+        document.getElementById("pl-cmd").value = "";
+        document.getElementById("pl-desc").value = "";
+        document.getElementById("pl-prompt").value = "";
+      }
+    });
+
+    document.getElementById("plugin-json-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        await submitPluginPayload(parsed);
+      } catch (err) {
+        document.getElementById("pl-status").textContent = "JSON 解析失败：" + err.message;
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-refresh-billing").addEventListener("click", loadBilling);
+    document.getElementById("btn-refresh-weights").addEventListener("click", loadWeights);
+    document.getElementById("btn-refresh-memory").addEventListener("click", loadMemory);
+
+    function refreshAllDrawerData() {
+      loadBilling();
+      loadConfig();
+      loadWeights();
+      loadMemory();
+      loadPlugins();
+    }
+
+    // Boot
+    loadKeyStatus();
+    loadConfig();
+    loadPlugins();
+    loadSessionsList();
+  </script>
+</body>
+</html>
